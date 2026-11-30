@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<title>推步</title>
+<style>
+:root{--bg:#0a0a0f;--gold:#d9b45b;--gold-hi:#f6e3a6;--ink:#e9e2cf;--dim:#8d867a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);position:fixed;inset:0;overscroll-behavior:none;}
+body{font-family:"STKaiti","KaiTi","STSong","SimSun",serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+#app{position:fixed;inset:0;}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;}
+#cv.dragging{cursor:grabbing;}
+#hud{position:absolute;inset:0;pointer-events:none;display:none;}
+#hud.show{display:block;}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 0;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{width:100%;display:flex;justify-content:space-between;align-items:center;}
+.pills{display:flex;gap:6px;padding-top:4px;}
+.pill{width:26px;height:26px;border-radius:50%;border:1px solid rgba(217,180,91,.35);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--dim);}
+.pill.active{border-color:var(--gold);color:var(--gold-hi);box-shadow:0 0 10px rgba(255,215,112,.25);}
+.pill.done{color:var(--gold);}
+.btns{display:flex;gap:8px;}
+button{pointer-events:auto;font-family:inherit;font-size:14px;color:var(--ink);background:rgba(20,18,14,.72);border:1px solid rgba(217,180,91,.45);border-radius:999px;padding:6px 14px;cursor:pointer;letter-spacing:.08em;touch-action:manipulation;transition:background .2s,border-color .2s,transform .1s;}
+button:hover{background:rgba(60,50,30,.8);border-color:var(--gold);}
+button:active{transform:scale(.96);}
+button.primary{background:linear-gradient(180deg,#e2c06a,#9a7430);color:#1a1408;border-color:#f6e3a6;font-size:18px;padding:12px 34px;letter-spacing:.3em;text-indent:.3em;box-shadow:0 0 24px rgba(255,215,112,.25),inset 0 1px 0 rgba(255,255,255,.4);}
+#goal{text-align:center;max-width:min(92vw,560px);}
+#goal h2{font-size:clamp(15px,2.4vw,20px);font-weight:normal;color:var(--gold-hi);letter-spacing:.18em;text-shadow:0 0 12px rgba(255,215,112,.35);}
+#goal ul{list-style:none;margin-top:4px;font-size:clamp(11px,1.6vw,13px);color:var(--dim);display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;}
+#goal li{transition:color .3s;white-space:nowrap;}
+#goal li::before{content:"○ ";color:#5e6a82;}
+#goal li.near{color:#cdbf9c;}#goal li.near::before{content:"◎ ";}
+#goal li.ok{color:var(--gold-hi);}#goal li.ok::before{content:"● ";color:var(--gold);}
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:0 14px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;align-items:center;}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(10,10,15,.5),rgba(10,10,15,.93) 75%);opacity:1;visibility:visible;transition:opacity .6s,visibility 0s;}
+.screen.hidden{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s,visibility 0s .6s;}
+.era{font-size:14px;letter-spacing:.3em;color:var(--dim);margin-bottom:14px;}
+h1{font-size:clamp(52px,11vw,96px);font-weight:normal;letter-spacing:.12em;color:var(--gold-hi);text-shadow:0 0 30px rgba(255,215,112,.45),0 2px 0 #7d5a1f;line-height:1.1;}
+h2.lv{font-size:clamp(30px,6vw,46px);font-weight:normal;letter-spacing:.2em;color:var(--gold-hi);margin-bottom:10px;}
+.sub{font-size:clamp(16px,2.6vw,20px);letter-spacing:.5em;text-indent:.5em;color:var(--silver,#c3c7d2);margin:8px 0 18px;}
+.desc,.story{font-size:clamp(14px,2vw,16px);line-height:1.9;color:var(--ink);max-width:560px;}
+.goal{font-size:clamp(16px,2.4vw,20px);letter-spacing:.2em;color:var(--gold);margin-bottom:14px;}
+.story{color:var(--dim);margin:10px 0 6px;}
+.screen:not(.hidden) .frame{animation:frameIn 1.4s ease-out both;}   /* 终章三帧依次浮现 */
+.screen:not(.hidden) .f1{animation-delay:.3s;}.screen:not(.hidden) .f2{animation-delay:1.6s;}.screen:not(.hidden) .f3{animation-delay:2.9s;}
+@keyframes frameIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.note{font-size:clamp(12px,1.7vw,14px);color:#b7a98a;margin:6px 0 22px;max-width:520px;line-height:1.8;}
+.row{display:flex;gap:14px;margin-top:26px;align-items:center;}
+.tiny{font-size:14px;color:rgba(245,242,232,.8);margin-top:22px;letter-spacing:.1em;}
+.gaze{background:none;justify-content:flex-end;padding-bottom:13vh;pointer-events:none;}
+.gaze-text{font-size:clamp(16px,2.6vw,22px);letter-spacing:.2em;line-height:2;color:var(--ink);text-shadow:0 0 14px rgba(0,0,0,.9);opacity:0;transition:opacity 1.6s;max-width:600px;}
+.gaze-text.show{opacity:1;}
+.gaze button{pointer-events:auto;margin-top:26px;opacity:0;transition:opacity .8s;}
+.gaze button.show{opacity:1;}
+.hidden2{display:none!important;}
+#toast{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font-size:clamp(14px,2.2vw,17px);letter-spacing:.25em;color:var(--gold-hi);text-shadow:0 0 12px rgba(0,0,0,.9);opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;animation:toastPulse 1.6s ease-in-out infinite;}
+@keyframes toastPulse{0%,100%{transform:translateX(-50%) scale(1);}50%{transform:translateX(-50%) scale(1.06);}}
+
+/* ===== v2.0 文字 / 权谋层（DOM 覆盖，不触碰 Canvas 盘面逻辑） ===== */
+:root{--p:#e38b6e;--t:#d4af5a;--silver2:#c8cdd8;--jade:#7fd1b9;--paper:#f5f2e8;}
+#politics{position:absolute;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(560px,70vw);pointer-events:none;z-index:12;display:none;}
+#politics.show{display:block;}
+.pol-row{display:flex;align-items:center;gap:8px;height:18px;}
+.pol-lab{width:44px;flex:none;font-size:12px;color:var(--silver2);letter-spacing:.04em;}
+.pol-track{position:relative;flex:1;height:6px;background:rgba(200,205,216,.14);border:1px solid rgba(200,205,216,.22);}
+.pol-fill{height:100%;width:25%;transition:width .42s cubic-bezier(.22,1,.36,1);position:relative;}
+.fill-p{background:repeating-linear-gradient(135deg,rgba(227,139,110,.9) 0 4px,rgba(227,139,110,.5) 4px 8px);box-shadow:inset 0 1px 0 rgba(245,242,232,.35);}
+.fill-t{background:var(--t);box-shadow:inset 0 1px 0 rgba(240,216,144,.5);}
+.pol-tick{position:absolute;top:-3px;width:1px;height:10px;background:rgba(200,205,216,.5);}
+.pol-tick i{position:absolute;top:10px;left:-3px;font-size:10px;font-style:normal;color:rgba(200,205,216,.65);}
+.pol-tick.pulse{background:var(--gold-hi);animation:tickOnce .2s 1 linear;}
+@keyframes tickOnce{from{background:#fff;box-shadow:0 0 8px #f0d890;}to{background:var(--gold-hi);box-shadow:none;}}
+.pol-val{width:58px;flex:none;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;color:var(--silver2);}
+#numfloat{position:absolute;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(560px,70vw);height:40px;pointer-events:none;z-index:13;}
+.nf{position:absolute;right:-8px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 2px #0a0a0f;animation:nfUp .9s ease-out forwards;}
+.nf.p{color:var(--p);top:20px;}.nf.t{color:var(--gold-hi);top:2px;}
+@keyframes nfUp{from{opacity:1;transform:translateY(0);}to{opacity:0;transform:translateY(-22px);}}
+#fen-box{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12px;color:var(--silver2);margin-top:4px;flex-wrap:wrap;}
+#fen-box button{font-size:12px;padding:3px 10px;border-radius:0;}
+#fen-box button.on{border-color:var(--gold);color:var(--gold-hi);background:rgba(90,68,25,.7);}
+.storylayer{background:rgba(10,10,15,.42);}
+.storylayer.dialog-mode{justify-content:flex-end;padding-bottom:6vh;}
+.dialog-mode .tc-dialog{width:min(92vw,920px);}
+.tcard{position:relative;pointer-events:auto;border:1px solid rgba(212,175,90,.55);background:rgba(10,10,15,.86);padding:18px 24px;max-width:min(92vw,920px);width:max-content;max-height:74vh;overflow:auto;-webkit-font-smoothing:antialiased;animation:cardIn .3s cubic-bezier(.4,0,.2,1) both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+.tcard .sp{position:absolute;left:14px;top:16px;writing-mode:vertical-rl;font-size:18px;color:var(--gold-hi);letter-spacing:.18em;font-weight:700;}
+.tcard .body{margin-left:34px;text-align:left;font-size:16px;line-height:1.75;color:var(--paper);max-width:60ch;}
+.tcard .src{font-size:13px;color:var(--silver2);opacity:.8;margin:8px 0 0 34px;text-align:left;}
+.tcard .num{display:inline-block;min-width:1.1em;text-align:right;font-size:18px;color:#f0d890;font-variant-numeric:tabular-nums;font-weight:400;}
+.tcard .trace{position:relative;display:inline-block;margin-left:2px;font-size:11px;color:var(--p);vertical-align:super;}
+.tcard .trace::before{content:"/";position:absolute;left:-6px;top:-4px;font-size:18px;transform:rotate(-18deg);color:rgba(227,139,110,.55);}
+.tcard.crossread .trace::before{color:rgba(227,139,110,.75);}
+.tc-dialog{border-left:3px solid var(--gold);}
+.tc-note{background:rgba(28,25,21,.94);border-color:rgba(138,106,47,.7);border-radius:0;transform:rotate(-3deg);background-image:repeating-linear-gradient(0deg,rgba(227,217,196,.035) 0 1px,transparent 1px 3px);animation:noteIn .28s cubic-bezier(.22,1,.36,1) both;}
+@keyframes noteIn{from{opacity:0;transform:scale(.98) rotate(-5deg);}to{opacity:1;transform:scale(1) rotate(-3deg);}}
+.tc-note .sp{font-size:14px;color:#d4af5a;left:10px;}.tc-note .body{font-size:15px;margin-left:28px;}
+.tc-gazette{background:rgba(16,19,31,.94);border:1px solid rgba(200,205,216,.45);box-shadow:inset 0 0 0 1px rgba(212,175,90,.25);width:min(92vw,640px);}
+.tc-gazette .sp{font-size:22px;color:var(--gold-hi);}
+.tc-memo{background:rgba(18,17,16,.95);border:1px solid #8a6a2f;box-shadow:inset 0 0 0 1px rgba(240,216,144,.22);width:min(92vw,460px);}
+.tc-page,.tc-record,.tc-secret{background:rgba(16,19,31,.94);border:1px solid rgba(200,205,216,.45);width:min(92vw,400px);}
+.tc-record,.tc-page{border-left:2px solid var(--jade);}
+.chip{display:inline-block;height:24px;line-height:22px;padding:0 8px;font-size:13px;margin:6px 6px 0 0;max-width:60ch;}
+.chip.fact{border:1px solid rgba(212,175,90,.5);background:rgba(212,175,90,.06);color:#d4af5a;}
+.chip.verify{border:1px dashed rgba(200,205,216,.5);background:rgba(200,205,216,.05);color:var(--silver2);}
+.chip.fiction{border:1px solid rgba(154,134,200,.55);background:rgba(154,134,200,.07);color:#9a86c8;}
+.choices{display:flex;flex-direction:column;gap:8px;margin:16px 0 0 34px;}
+.choices button{display:block;text-align:left;border-radius:0;padding:9px 14px;max-width:60ch;line-height:1.55;}
+.choices button .k{color:var(--gold-hi);margin-right:8px;}
+.choices button small{display:block;font-size:12px;color:var(--silver2);opacity:.85;margin-top:2px;}
+.choices button[disabled]{opacity:.4;cursor:not-allowed;}
+.story-acts{display:flex;gap:10px;margin-top:16px;justify-content:center;}
+.story-acts button{border-radius:0;font-size:13px;padding:6px 14px;}
+.hintline{font-size:12px;color:var(--silver2);opacity:.8;text-align:left;margin:10px 0 0 34px;max-width:60ch;}
+#note-card{position:absolute;right:3vw;bottom:26vh;width:240px;padding:10px 12px;z-index:11;border:1px solid rgba(138,106,47,.7);background:rgba(28,25,21,.92);background-image:repeating-linear-gradient(0deg,rgba(227,217,196,.035) 0 1px,transparent 1px 3px);transform:rotate(-3deg);pointer-events:auto;}
+#note-card.fold{width:32px;height:120px;padding:6px 0;overflow:hidden;}
+#note-card .nt{font-size:14px;color:#d4af5a;letter-spacing:.15em;}
+#note-card .nb{font-size:15px;line-height:1.7;color:rgba(245,242,232,.9);margin-top:6px;}
+#note-card button{font-size:11px;padding:2px 6px;border-radius:0;position:absolute;right:4px;top:4px;}
+#note-card.fold button{position:static;margin:8px auto;display:block;}
+#note-card.fold .nb{display:none;}
+#note-card.fold .nt{writing-mode:vertical-rl;letter-spacing:.15em;}
+.dossier-box{width:min(92vw,820px);max-height:84vh;overflow:auto;background:rgba(10,10,15,.95);border:1px solid rgba(212,175,90,.5);padding:18px 22px;text-align:left;pointer-events:auto;}
+.dossier-box h3{font-size:18px;color:var(--gold-hi);font-weight:normal;letter-spacing:.2em;margin-bottom:10px;}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.tabs button{border-radius:0;font-size:13px;padding:4px 10px;}
+.tabs button.on{border-color:var(--gold);color:var(--gold-hi);}
+.clue-item{border-bottom:1px solid rgba(200,205,216,.14);padding:9px 4px;cursor:pointer;}
+.clue-item:hover,.clue-item:focus{border-color:var(--silver2);outline:none;}
+.clue-item .ci-t{font-size:15px;color:var(--gold-hi);}
+.clue-item .ci-s{font-size:13px;color:var(--silver2);opacity:.8;}
+.clue-item.locked{opacity:.6;border:1px dashed rgba(200,205,216,.28);margin:6px 0;cursor:default;min-height:44px;display:flex;align-items:center;gap:10px;}
+.clue-item.locked .q{font-size:20px;color:#8a8f99;}
+.clue-detail{margin-top:12px;padding:12px 14px;border-left:2px solid var(--jade);background:rgba(16,19,31,.85);font-size:15px;line-height:1.8;}
+.chapter-card{width:min(92vw,640px);max-height:86vh;overflow:auto;}
+.cmp{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px;}
+.cmp td{border-bottom:1px solid rgba(200,205,216,.14);padding:5px 6px;text-align:left;}
+.cmp td:last-child{text-align:right;color:var(--silver2);}
+.evt{font-size:14px;color:var(--gold-hi);line-height:1.8;margin-top:10px;}
+.smallnote{font-size:13px;color:rgba(200,205,216,.8);margin-top:10px;line-height:1.6;}
+.gaze-echo{display:block;margin-top:10px;font-size:14px;color:var(--silver2);letter-spacing:.1em;}
+.accuse-wrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;column-gap:26px;row-gap:12px;align-items:start;justify-content:center;pointer-events:auto;width:min(94vw,720px);}
+.accuse-hint{grid-column:1/-1;font-size:12px;color:var(--silver2);text-align:center;}
+.frag-list{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:16px;}
+#dropzone{grid-column:2;grid-row:2;align-self:start;}
+#btn-accuse,#reveal,#btn-reveal-next{grid-column:1/-1;justify-self:center;}
+.dim{filter:grayscale(1);opacity:.5;}
+.frag{width:220px;min-height:140px;background:rgba(16,19,31,.92);border:1px solid rgba(212,175,90,.5);padding:10px 12px;text-align:left;position:relative;cursor:grab;}
+.frag .no{position:absolute;right:10px;top:8px;font-size:20px;color:#f0d890;}
+.frag h4{font-size:15px;color:#f0d890;font-weight:normal;margin-bottom:6px;}
+.frag p{font-size:13px;color:var(--silver2);line-height:1.6;}
+.frag:hover{transform:scale(1.03);filter:drop-shadow(0 8px 12px rgba(0,0,0,.6));}
+.frag.picked{border:2px solid #f0d890;}
+.frag.picked::after{content:"✓";position:absolute;left:8px;bottom:8px;color:#f0d890;font-size:16px;}
+.frag.missing{opacity:.6;border:1px dashed rgba(200,205,216,.28);display:flex;align-items:center;justify-content:center;cursor:default;filter:grayscale(1);}
+.frag.missing .q{font-size:20px;color:#8a8f99;}
+.frag .pick-btn{font-size:12px;color:var(--silver2);text-decoration:underline;padding:2px 4px;border-radius:0;margin-top:6px;}
+.dropzone{width:260px;min-height:180px;border:1px dashed rgba(200,205,216,.35);display:flex;align-items:center;justify-content:center;color:var(--silver2);font-size:14px;text-align:center;padding:10px;}
+.dropzone.over{border:1px solid var(--jade);background:rgba(127,209,185,.08);box-shadow:inset 0 0 0 4px rgba(127,209,185,.1);color:var(--jade);}
+.dropzone.bad{border:1px solid var(--p);}
+.reveal{min-height:120px;text-align:center;}
+.reveal .line{font-size:18px;color:#f0d890;line-height:1.9;opacity:0;animation:rvIn .3s ease-out forwards;}
+.reveal .line.delay1{animation-delay:.24s;}.reveal .line.delay2{animation-delay:.48s;}
+@keyframes rvIn{to{opacity:1;}}
+.reveal .jade-line{border-top:2px solid var(--jade);width:0;margin:8px auto;animation:jadeDraw .6s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes jadeDraw{to{width:min(520px,80vw);}}
+.reveal.partial{border-bottom:1px dashed var(--gold-hi);display:inline-block;padding:0 18px 6px;}
+.boundary{font-size:16px;color:#f0e6d0;line-height:1.7;max-width:90vw;margin:18px auto 0;padding:10px 14px;background:rgba(8,8,14,.72);border-radius:6px;}
+.reveal.dim{filter:grayscale(1);opacity:.5;}
+@media (max-width:720px){
+ #politics,#numfloat{width:86vw;top:calc(2px + env(safe-area-inset-top));}
+ #hud .top{padding-top:calc(46px + env(safe-area-inset-top));}
+ .pol-track{height:8px;}
+ .tcard{padding:14px 16px;}.tcard .body{font-size:15px;margin-left:26px;}
+ #note-card{width:200px;bottom:24vh;right:2vw;}
+ .accuse-wrap{display:flex;flex-direction:column;align-items:center;}
+ .frag-list{gap:8px;}.frag{width:92vw;max-width:220px;min-height:110px;}
+ .dropzone{width:92vw;max-width:260px;min-height:120px;}
+}
+@media (prefers-reduced-motion:reduce){
+ .tcard,.tc-note,.reveal .line,.reveal .jade-line{animation:fadeOnly .2s linear both!important;}
+ @keyframes fadeOnly{from{opacity:0;}to{opacity:1;}}
+ .tcard,.tc-note{transform:none!important;}
+ .pol-fill{transition:none;}.nf{animation-duration:.2s;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="cv"></canvas>
+
+<!-- 游玩态 HUD（DOM，便于触摸与清晰文字） -->
+<div id="hud">
+  <div class="top">
+    <div class="bar">
+      <div class="pills" id="pills"></div>
+      <div class="btns"><button id="btn-mute" title="静音">音</button><button id="btn-title" title="返回标题">标题</button></div>
+    </div>
+    <div id="goal"><h2 id="goal-title"></h2><ul id="goal-list"></ul><div id="fen-box" class="hidden2">食分标 <button data-fen="1">一分 · 奏折</button><button data-fen="2">二分 · 交食记录</button></div></div>
+  </div>
+  <div class="bottom"><button id="btn-dossier">线索 · 图鉴</button><button id="btn-reset">重置星环</button></div>
+</div>
+<div id="politics">
+  <div class="pol-row"><span class="pol-lab">压力 P</span><div class="pol-track" id="trk-p"><div class="pol-fill fill-p" id="fill-p"></div><div class="pol-tick" style="left:70%"><i>70</i></div><div class="pol-tick" style="left:90%"><i>90</i></div></div><span class="pol-val" id="val-p">25</span></div>
+  <div class="pol-row"><span class="pol-lab">信任 T</span><div class="pol-track" id="trk-t"><div class="pol-fill fill-t" id="fill-t"></div><div class="pol-tick" style="left:60%"><i>60</i></div><div class="pol-tick" style="left:80%"><i>80</i></div></div><span class="pol-val" id="val-t">20</span></div>
+</div>
+<div id="numfloat" aria-live="polite"></div>
+<div id="note-card" class="hidden2"><button id="btn-note-fold">收起</button><div class="nt">手记</div><div class="nb" id="note-body"></div></div>
+<div id="toast"></div>
+
+<!-- v2.0 文字层：文本场景 -->
+<div id="scr-story" class="screen hidden storylayer">
+  <div id="story-card" class="tcard"></div>
+  <div class="story-acts"><button id="btn-story-next" class="hidden2">继续</button><button id="btn-story-skip" class="hidden2">跳过本段</button></div>
+</div>
+
+<!-- v2.0 章末邸报 -->
+<div id="scr-chapter" class="screen hidden">
+  <div id="chapter-card" class="tcard tc-gazette chapter"></div>
+  <button id="btn-chapter-next" class="primary" style="margin-top:18px">继续</button>
+</div>
+
+<!-- v2.0 线索背包 / 已读史料图鉴 -->
+<div id="scr-dossier" class="screen hidden">
+  <div class="dossier-box">
+    <h3>线索背包 · 已读史料图鉴</h3>
+    <div class="tabs" id="dossier-tabs"></div>
+    <div id="dossier-body"></div>
+    <div class="story-acts"><button id="btn-dossier-close">合卷</button></div>
+  </div>
+</div>
+
+<!-- v2.0 终章指认面板 -->
+<div id="scr-accuse" class="screen hidden">
+  <div class="accuse-wrap">
+    <div class="accuse-hint">可拖动，也可点选 · 将片段置于「泄露者」栏</div>
+    <div id="frag-list" class="frag-list"></div>
+    <div id="dropzone" class="dropzone" aria-live="polite">将片段置于此</div>
+    <button id="btn-accuse" class="primary hidden2">确认指认</button>
+    <div id="reveal" class="reveal hidden2" aria-live="polite"></div>
+    <button id="btn-reveal-next" class="primary hidden2">看结局</button>
+  </div>
+</div>
+
+<!-- v2.0 结局 -->
+<div id="scr-ending" class="screen hidden">
+  <div class="era" id="ending-era">终章 · 结局</div>
+  <h2 class="lv" id="ending-title"></h2>
+  <p class="story" id="ending-text"></p>
+  <p class="boundary" id="ending-boundary"></p>
+  <button id="btn-ending-again" class="primary" style="margin-top:20px">再推一次</button>
+</div>
+
+<!-- 标题 -->
+<div id="scr-title" class="screen">
+  <div class="era">崇祯二年 · 钦天监</div>
+  <h1>推步</h1>
+  <p class="sub">旋动星环 · 推算天象</p>
+  <p class="desc">拖动同心星环，使日月星辰各归其位，<br>完成一次古代天文家的「推步」。</p>
+  <div class="row"><button id="btn-start" class="primary">开始推步</button><button id="btn-continue" class="hidden2">继续</button></div>
+  <p class="tiny">鼠标拖拽 · 触摸滑动 · 键盘 ← → 旋转，1 2 3 选环</p>
+</div>
+
+<!-- 关卡引言 -->
+<div id="scr-intro" class="screen hidden">
+  <div class="era" id="in-era"></div>
+  <h2 class="lv" id="in-title"></h2>
+  <p class="goal" id="in-goal"></p>
+  <p class="story" id="in-story"></p>
+  <p class="note" id="in-note"></p>
+  <button id="btn-go" class="primary">开始推步</button>
+</div>
+
+<!-- 星空静观（背景透明，星空由 Canvas 绘制） -->
+<div id="scr-gaze" class="screen gaze hidden">
+  <p class="gaze-text" id="gaze-text"></p>
+  <button id="btn-next">继续</button>
+  <button id="btn-gaze-skip" class="hidden2" style="margin-top:10px;font-size:12px;padding:4px 12px">跳过</button>
+</div>
+
+<!-- 终章 -->
+<div id="scr-finale" class="screen hidden">
+  <div class="era">终章</div>
+  <h2 class="lv">同一片星空</h2>
+  <!-- 终章三帧：文案逐字取自 GDD §5.2 终章 1–3（含伏笔 5「汤若望在清朝把历书颁行」的回收） -->
+  <p class="story frame f1">书成十年，崇祯始终没有颁行。崇祯十六年正月日食，西法独验，他终于下了决心——次年，北京城破。</p>
+  <p class="story frame f2">1644 年，汤若望把这部历书献给清廷，改名《西洋新法历书》，次年颁行，称《时宪历》。</p>
+  <p class="story frame f3">今天建国门的古观象台，建于明正统七年。台上的仪器换了几轮，推步的人一直没停。</p>
+  <button id="btn-again" class="primary" style="margin-top:26px">再推一次</button>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* =====================================================================
+   《推步》 单文件原型
+   玩法：按住任意星环拖动即旋转，松手惯性 + 吸附刻度；
+         关卡中所有「约束」（某标记对准准针 / 对准另一环的标记）进入容差即成功。
+   ▶ 关卡数据：搜索 [数据区] 的 LEVELS —— 加关卡 / 改目标只改这里
+   ▶ 环定义  ：RING_DEFS（半径比例、刻度数、标记、配色）
+   ▶ 约束格式：{ a:环序号, ma:标记序号, b:环序号或-1(准针), mb:标记序号, text:文案 }
+               含义：a 环的 ma 标记与 b 环的 mb 标记（b=-1 为顶部准针）同角度
+   ▶ 联动    ：环条目的 drive:[{ring:序号, ratio:±1}] —— 拖动本环时按比例带动目标环
+   ▶ 扩展点  ：Sound（音效）/ SHOW（演出时长）/ setState（状态机）/ drawLink（成功演出）
+   ===================================================================== */
+
+// ---------- 常量区 ----------
+const BG="#0a0a0f", FONT='"STKaiti","KaiTi","STSong","SimSun",serif';
+const TAU=Math.PI*2, D2R=Math.PI/180;
+const SNAP_MS=160, INERTIA_MIN=40, INERTIA_DAMP=5.5, VEL_MAX=540, STABLE_NEED=0.45;
+const SHOW={ linkDur:2.4, fadeDur:0.9, gazeTextDelay:1.0, gazeBtnDelay:1.8, gazeAuto:7.5 };
+const PALETTE={
+  gold:  {hi:"#f6e3a6",mid:"#d9b45b",lo:"#6b4d1a",glow:"#ffd770"},
+  silver:{hi:"#f3f4f8",mid:"#c3c7d2",lo:"#555a6a",glow:"#e6ecff"},
+  copper:{hi:"#f0c39a",mid:"#c98b5a",lo:"#6e4326",glow:"#ffb27a"},
+};
+const PTR_WARM="#ffd27a", PTR_COLD="#7f93b8";
+
+// ---------- 数据区 ----------
+const XIU="角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸";
+const XSTEP=360/28;               // 二十八宿间距
+const XI=n=>XIU.indexOf(n);
+const RING_DEFS={
+  ri:   {name:"日环",color:"gold",r0:0.78,r1:0.94,ticks:12,major:1,
+         markers:[{label:"日",angle:0,kind:"sun"}]},
+  jieqi:{name:"日环（节气刻）",color:"gold",r0:0.78,r1:0.94,ticks:24,major:6,
+         markers:[{label:"日",angle:0,kind:"sun"},{label:"冲",angle:180,kind:"dot"}]},   // 「冲」= 日之对冲点（望）
+  yue:  {name:"月环",color:"silver",r0:0.34,r1:0.50,ticks:30,major:5,
+         markers:[{label:"月",angle:0,kind:"moon"}]},
+  xiu:  {name:"二十八宿环",color:"copper",r0:0.56,r1:0.72,ticks:28,major:7,
+         markers:XIU.split("").map((ch,i)=>({label:ch,angle:i*XSTEP,kind:"text"}))},
+  jiao: {name:"交点环",color:"gold",r0:0.34,r1:0.50,ticks:28,major:7,
+         markers:[{label:"正交",angle:0,kind:"star",stack:true},{label:"中交",angle:180,kind:"star",stack:true}]},  // 正交/中交相距 180°
+};
+// 三关对应 GDD §4：L1 五月初一（1629 日食）/ L2 十月朔（1631 日食）/ L3 望（1634 月食）
+// 史实卡与结算文案直接取自 GDD §5.2；盘中「宿度」为示意摆位，非考据数值（真值待策划核实）
+const LEVELS=[
+ { numeral:"一", title:"五月初一", goal:"日月合朔 · 日躔井宿",
+   era:"崇祯二年五月初一 · 西历一六二九年六月二十一日 · 日食",
+   story:"崇祯二年五月初一，日食。徐光启用西法预推「见食二分有奇」，大统、回回二历皆疏。",
+   note:"拖动星环：使井宿对准顶部准针，日与月同归于井宿。越接近，环光越亮。",
+   tol:7, snap:2, hintWindow:50, tutorial:true,
+   rings:[{def:"ri",start:215},{def:"xiu",start:60},{def:"yue",start:140}],
+   constraints:[
+     {a:1,ma:XI("井"),b:-1,text:"井宿当子午"},
+     {a:0,ma:0,b:1,mb:XI("井"),text:"日躔井宿",requiresClue:"c1_zouzhe"},
+     {a:2,ma:0,b:0,mb:0,text:"日月合朔",requiresClue:"c1_zouzhe"}],
+   gaze:"崇祯切责钦天监。九月，礼部开局修历——<br>这就是后来的《崇祯历书》。" },
+ { numeral:"二", title:"十月朔", goal:"读表定朔 · 推日食",
+   era:"崇祯四年十月初一 · 西历一六三一年 · 日食（公历日待考）",
+   story:"1631 年，徐光启和历局官生第一次用望远镜看日食。他写道：「若不用此法，止凭目力，则炫跃不真。」",
+   note:"日环、交点环解锁：按日躔表把日转到尾宿，按交终表把正交摆到尾宿，再合朔入限。宿环固定，宿度为示意。",
+   tol:6, snap:2, hintWindow:45,
+   rings:[{def:"xiu",start:295.714,r0:0.78,r1:0.94,locked:true},   // 尾宿初始即在准针
+          {def:"jieqi",start:200,r0:0.63,r1:0.76},
+          {def:"yue",start:75,r0:0.473,r1:0.603},
+          {def:"jiao",start:130,r0:0.317,r1:0.447}],
+   constraints:[
+     {a:1,ma:0,b:-1,text:"日临准针"},
+     {a:1,ma:0,b:0,mb:XI("尾"),text:"日躔尾宿"},
+     {a:3,ma:0,b:0,mb:XI("尾"),text:"正交入尾",requiresClue:"c2_jiaozhong"},
+     {a:3,ma:1,b:0,mb:XI("觜"),text:"中交入觜",requiresClue:"c2_jiaozhong"},
+     {a:2,ma:0,b:1,mb:0,text:"日月合朔",requiresClue:"c2_jiaozhong"},
+     {a:2,ma:0,b:3,mb:0,text:"月入食限"}],
+   gaze:"历局在暗室里立一块素板，画好圆界，让日光投在上面读分秒——<br>这是三百多年前的小孔成像。" },
+ { numeral:"三", title:"望", goal:"日月相冲 · 推月食",
+   era:"崇祯七年二月十五 · 西历一六三四年 · 月食（公历日待考）",
+   story:"崇祯七年二月十五，月食。此时徐光启已卒，李天经接任；满城布衣魏文魁另立东局，与新法各算各的。",
+   note:"宿环为从轮，不可手转：日环逆转之，月环顺携之。使日躔昴宿，月与日相冲（望）。宿度为示意。",
+   tol:5, snap:2, hintWindow:45,
+   // 宿环初值 231.429 由解 (日=0, 月=180 => 昴=0) 反推：θS* = -17*12.857 = 141.429；θS0 = θS* + 0 - 150 - 180 + 60
+   rings:[{def:"jieqi",start:150,drive:[{ring:1,ratio:-1}]},
+          {def:"xiu",start:231.429,locked:true},
+          {def:"yue",start:60,drive:[{ring:1,ratio:1}]}],
+   constraints:[
+     {a:1,ma:XI("昴"),b:-1,text:"昴宿当子午"},
+     {a:0,ma:0,b:1,mb:XI("昴"),text:"日躔昴宿"},
+     {a:2,ma:0,b:0,mb:1,text:"日月相冲",requiresClue:"c3_dongju"},
+     {a:2,ma:0,b:1,mb:XI("房"),text:"月入房宿",requiresClue:"c3_catalog"}],
+   gaze:"《崇祯历书》成，四十六种一百三十七卷。<br>它参考第谷的宇宙体系，比哥白尼保守，却比《大统历》准得多。" },
+];
+
+/* ===== v2.0 数据区：线索 / 场景 / 立场 / 阈值（原星盘数据不动） ===== */
+const TAGCHIP={fact:'<span class="chip fact">◇ 史实</span>',verify:'<span class="chip verify">? 需核实</span>',fiction:'<span class="chip fiction">※ 虚构</span>'};
+const CLUES={
+ c1_zouzhe:{type:"memo",name:"奏折残叶",source:"徐光启奏折抄本 · 崇祯二年",tag:"verify",
+   text:'「顺天府见食<span class="num">一</span>分有奇，不及五刻……」<span class="trace">⌁</span><br>纸边另有一行小字：满城魏文魁。',
+   hint:"奏折上的食分，未必是天看见的食分。可与交食记录对读。"},
+ c1_gazette:{type:"gazette",name:"邸报抄录",source:"邸报 · 崇祯二年五月",tag:"verify",
+   text:'「大统所报食分，与历局草稿相合；<span class="num">三</span>刻之差，诏令切责。」<span class="trace">⌁</span>',
+   hint:"刻数报错的那一条，与食分异常未必是同一处。有校记，不等于就是答案。"},
+ c1_record:{type:"record",name:"交食记录",source:"钦天监交食记录 · 顺天府",tag:"fact",
+   text:'「顺天府实见食<span class="num">二</span>分有奇，不及五刻。」',
+   hint:"实见之数，才是验天的准绳。"},
+ c2_jiaozhong:{type:"page",name:"《交终表》",source:"历局交终表抄页 · 崇祯四年",tag:"verify",
+   text:'「正交入<span class="num">尾</span>宿，中交入<span class="num">觜</span>宿。」宿度为示意，待考。',
+   hint:"正交所入之宿，决定交点环的正交标记对着哪一宿。"},
+ c2_translation:{type:"page",name:"西洋译书夹页",source:"《几何原本》1607 已译 · 案头书夹页",tag:"verify",
+   text:'夹页抄录：正交入<span class="num">尾</span>宿。<span class="trace">⌁</span>此读数与东局后来所报相同。',
+   hint:"夹页抄数与后来的奏报相同，抄的人未必在东局。"},
+ c2_secret:{type:"secret",name:"密信残片",source:"无署名残片 · 崇祯四年",tag:"fiction",
+   text:'「……草稿已出，勿令监中知。」——笔迹属监中。',
+   hint:"笔迹属监中，这行字本身便是线索。"},
+ c2_log:{type:"note",name:"望远镜札记",source:"历局观测札记 · 崇祯四年",tag:"fact",
+   text:'「若不用此法，止凭目力，则炫跃不真。」',
+   hint:"把日像投在素板上，才读得出分秒。"},
+ c3_weii:{type:"memo",name:"魏文魁《历测》摘",source:"东局《历测》摘录 · 崇祯七年",tag:"fact",
+   text:'「五星凌犯、会合、行度皆非是。」——他与子孙在满城实测过月食。',
+   hint:"对手也算得认真。先把自己的数推准。"},
+ c3_dongju:{type:"gazette",name:"东局提前预报",source:"东局抄报 · 崇祯七年二月",tag:"fiction",
+   text:'东局于历局上奏前<span class="num">一</span>日，报「食既」。<span class="trace">⌁</span>',
+   hint:"同一个判断，先出现在谁手里？"},
+ c3_secret_full:{type:"secret",name:"密信完整页",source:"无署名密信 · 崇祯七年",tag:"fiction",
+   text:'「若新法稍疏，争端可久。」——两头下注，非为卖国。',
+   hint:"动机未必是敌意，也许只是给自己留一条退路。"},
+ c3_catalog:{type:"page",name:"《崇祯历书》目录",source:"历局进呈目录 · 崇祯七年",tag:"fact",
+   text:'四十六种，一百三十七卷。书成，而未颁。',
+   hint:"书成未颁是史实；线索指向的那个人，是虚构。"},
+ c_extra_secret:{type:"secret",name:"追加密信",source:"皇帝问新法后转抄 · 崇祯七年",tag:"fiction",
+   text:'「上问新法，监中先惧。」——有人提前知道了奏对内容。',
+   hint:"信任足够高时，朝堂才会把这条线索递到你手上。"}
+};
+const ST={
+ 直陈:{k:"直陈",t:8,p:12,flag:"直臣",sub:"信任 +8 / 压力 +12 · 解锁「直臣」"},
+ 隐忍:{k:"隐忍",t:2,p:-8,flag:"见步行步",sub:"信任 +2 / 压力 −8 · 丢失一条即时线索"},
+ 借力:{k:"借力",t:6,p:2,flag:"借力",sub:"信任 +6 / 压力 +2 · 需持有至少一条线索，暗线权重 +1"}
+};
+const copt=(stance,text,extra)=>Object.assign({},ST[stance],{text:text},extra||{});
+const SCENES=[
+ [ // 第一章 · 1629 日食
+  {id:"c1s1",type:"dialog",sp:"徐光启",body:"（咳了两声，指着架上那具还没调好的望远镜）「你且把盘拨准。天不说话，数替它说。」",foot:"业师只教你推算，不替你上奏。"},
+  {id:"c1s2",type:"memo",sp:"奏折",body:CLUES.c1_zouzhe.text,clues:["c1_zouzhe"],tag:"verify",src:CLUES.c1_zouzhe.source,
+   choice:{prompt:"奏折边上的数字似乎不对。你怎么说？",opts:[
+     copt("直陈","「据新法，当食二分——臣不敢改。」"),
+     copt("隐忍","「监中旧例未可骤更，容后再测。」",{lose:"c1_gazette"}),
+     copt("借力","「徐先生有言：欲议修历，必重测验。请以其法验之。」")]}},
+  {id:"c1s3",type:"gazette",sp:"邸报",body:CLUES.c1_gazette.text,clues:["c1_gazette"],tag:"verify",src:CLUES.c1_gazette.source,
+   choice:{prompt:"监官问你为何不与大统历同报。",opts:[
+     copt("直陈","「各家所报，臣不敢苟同。」"),
+     copt("隐忍","「大统行用二百余年，自有旧例。」",{lose:"c1_record"}),
+     copt("借力","「请许我等以实测相校，再定是非。」")]}},
+  {id:"c1s4",type:"record",sp:"交食记录",body:CLUES.c1_record.text,clues:["c1_record"],tag:"fact",src:CLUES.c1_record.source,
+   choice:{prompt:"验天之后，如何具奏？",opts:[
+     copt("直陈","「光启法验，余皆疏——据实奏上。」"),
+     copt("隐忍","「天象既验，措辞不妨从缓。」"),
+     copt("借力","「请以其法验之，再付朝议。」")]}}
+ ],
+ [ // 第二章 · 1631 日食
+  {id:"c2s1",type:"dialog",sp:"汤若望",body:"「邓先生的位子空着。我来接邓先生的算。」——你把去年那具望远镜推到窗前。"},
+  {id:"c2s2",type:"page",sp:"交终表",body:CLUES.c2_jiaozhong.text,clues:["c2_jiaozhong"],tag:"verify",src:CLUES.c2_jiaozhong.source,
+   choice:{prompt:"旧表偏差历历可见。读表结果信不信？",opts:[
+     copt("直陈","「表虽旧，交点可据，臣照此推。」"),
+     copt("隐忍","「表恐有讹，且依旧例。」",{lose:"c2_translation"}),
+     copt("借力","「以交终读数立限，再以望远镜验之。」")]}},
+  {id:"c2s3",type:"secret",sp:"译书夹页",body:CLUES.c2_translation.text+"<br><br>"+CLUES.c2_secret.text,clues:["c2_translation","c2_secret"],tag:"verify",src:"案头译书 + 无署名残片",
+   choice:{prompt:"这封残片要不要交上去？",opts:[
+     copt("直陈","「笔迹属监中，请即刻査究。」"),
+     copt("隐忍","「残片无署名，留中不发。」",{lose:"c2_secret"}),
+     copt("借力","「夹页读数与东局所报相同，请两造对质。」")]}},
+  {id:"c2s4",type:"note",sp:"手记",body:CLUES.c2_log.text,clues:["c2_log"],tag:"fact",src:CLUES.c2_log.source,
+   choice:{prompt:"暗室素板实测，具名与否？",opts:[
+     copt("直陈","「臣亲测，愿具名。」"),
+     copt("隐忍","「测量乃监中公事，不必署名。」"),
+     copt("借力","「请徐先生旧法与西士同测，臣执笔。」")]}}
+ ],
+ [ // 第三章 · 1634 月食
+  {id:"c3s1",type:"dialog",sp:"李天经",body:"「徐先生去年走了。你推的月食——再测。」汤若望在旁点头。"},
+  {id:"c3s2",type:"memo",sp:"魏文魁",body:CLUES.c3_weii.text,clues:["c3_weii"],tag:"fact",src:CLUES.c3_weii.source,
+   choice:{prompt:"东局魏文魁指摘新法。你的态度？",opts:[
+     copt("直陈","「他算得认真，但数有差。」"),
+     copt("隐忍","「两家各算各的，不必争。」"),
+     copt("借力","「请两局同测，以天为断。」")]}},
+  {id:"c3s3",type:"gazette",sp:"东局抄报",body:CLUES.c3_dongju.text+"<br><br>"+CLUES.c3_secret_full.text,clues:["c3_dongju","c3_secret_full"],tag:"fiction",src:"东局抄报 + 无署名密信",
+   choice:{prompt:"密信完整页要不要上交？",opts:[
+     copt("直陈","「此人两头下注，请付有司。」"),
+     copt("隐忍","「书将成，此时兴狱无益。」",{lose:"c3_secret_full"}),
+     copt("借力","「以提前一日之报为证，请李大人裁断。」")]}},
+  {id:"c3s4",type:"page",sp:"历书目录",body:CLUES.c3_catalog.text,clues:["c3_catalog"],tag:"fact",src:CLUES.c3_catalog.source,
+   choice:{prompt:"东局报「不食」，你算出「食既」。如何坚持？",opts:[
+     copt("直陈","「食既，臣敢以身任之。」",{correct:true}),
+     copt("隐忍","「天象或有参差，且从缓奏。」"),
+     copt("借力","「影半径与望时刻俱在，请验。」",{correct:true})]}},
+  {id:"c3s5",type:"dialog",sp:"汤若望",body:"「书成之后，你打算拿这封密信怎么办？」——你想起业师那句话：见步行步。",
+   choice:{prompt:"历书成后，如何处置暗线？",opts:[
+     copt("直陈","「把三处疑点一并奏上。」"),
+     copt("隐忍","「藏之于箧，留待后人。」"),
+     copt("借力","「请李大人留存底册，以备考订。」")]}}
+ ]
+];
+const FRAG_INFO=[
+ {no:"①",name:"草稿外泄",desc:"历局草稿的食分，与正式奏折不同。"},
+ {no:"②",name:"同一读数",desc:"译书夹页的交终读数，与东局所报相同。"},
+ {no:"③",name:"提前一天",desc:"东局在历局上奏前一天，报出相同判断。"}
+];
+const GAZE_ECHO=[
+ "我们抬头看的，与四百年后的人，原是同一片星空。",
+ "同一片星空下，有人用铜管，有人用玻璃——星子不语。",
+ "同一片星空。影子落在你脚下，推步却未停。"
+];
+const RATING_PT={"密合":[-5,15],"近":[-2,8],"疏":[10,-5],"不验":[15,-10]};
+const RATING_STAR={"密合":3,"近":2,"疏":1,"不验":0};
+const CHAPTER_PT=[[10,20],[5,12],[15,0]];
+
+// ---------- 工具 ----------
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const wrap360=a=>((a%360)+360)%360;
+const wrap180=a=>{a=wrap360(a);return a>180?a-360:a;};
+const easeOut=t=>1-Math.pow(1-t,3);
+const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const clamp01=t=>clamp(t,0,1);
+function hex2rgb(h){const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
+function rgba(h,a){const c=hex2rgb(h);return `rgba(${c[0]},${c[1]},${c[2]},${a})`;}
+function mixHex(h1,h2,t){const a=hex2rgb(h1),b=hex2rgb(h2);const m=a.map((v,i)=>Math.round(lerp(v,b[i],t)));return `rgb(${m[0]},${m[1]},${m[2]})`;}
+function makeStars(n,seed){let s=seed;const rnd=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};
+  const arr=[];for(let i=0;i<n;i++)arr.push({x:rnd(),y:rnd(),r:0.5+rnd()*1.3,ph:rnd()*TAU,sp:0.4+rnd()*1.2,b:0.35+rnd()*0.6});return arr;}
+const STARS_BG=makeStars(170,7), STARS_GAZE=makeStars(260,13);
+const $=id=>document.getElementById(id);
+
+// ---------- 音效（Web Audio 运行时合成：原星盘 + 音频 §12 事件 20–27） ----------
+// 总线：master(0.8) → musicGain(环境 drone) / pressureGain(压迫床) / sfxGain(0.6，全部文字事件)
+// 压迫床只随 P 变化；因本项目 BGM 为纯合成 drone，按音频 §12.3 裁决再降 3 dB。
+const BED_TRIM=Math.pow(10,-3/20);
+const PRESSURE_CURVE=[[0,0,180,0,0,.22],[25,0,180,0,0,.22],[40,.035,260,.15,.10,.22],
+  [60,.075,420,.30,.22,.21],[70,.105,600,.45,.35,.20],[90,.150,850,.65,.50,.18],[100,.170,1000,.75,.60,.18]];
+const Sound={
+  ctx:null,master:null,musicGain:null,sfxGain:null,pressureGain:null,pressureFilter:null,
+  triGain:null,m2Gain:null,lfoDepth:null,noise:null,muted:false,lastPaper:0,
+  unlock(){ if(this.ctx){ if(this.ctx.state==="suspended") this.ctx.resume(); return; }
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      const ac=this.ctx=new AC(), now=ac.currentTime;
+      this.master=ac.createGain(); this.master.gain.value=this.muted?0:0.8; this.master.connect(ac.destination);
+      this.musicGain=ac.createGain(); this.musicGain.gain.value=0.22; this.musicGain.connect(this.master);
+      this.sfxGain=ac.createGain(); this.sfxGain.gain.value=0.6; this.sfxGain.connect(this.master);
+      // 极简合成 drone（BGM 身份：500 Hz–4 kHz 的静谧长音；不加载文件）
+      [659.25,987.77].forEach((f,i)=>{ const o=ac.createOscillator(),g=ac.createGain();
+        o.type="sine"; o.frequency.value=f; g.gain.value=i?0.07:0.12; o.connect(g); g.connect(this.musicGain); o.start(now); });
+      // 压迫床：4 osc + lowpass + 0.2 Hz LFO，跨章常驻、只随 P 变
+      this.pressureGain=ac.createGain(); this.pressureGain.gain.value=0; this.pressureGain.connect(this.master);
+      this.pressureFilter=ac.createBiquadFilter(); this.pressureFilter.type="lowpass";
+      this.pressureFilter.frequency.value=180; this.pressureFilter.connect(this.pressureGain);
+      const branch=(f,lev)=>{ const o=ac.createOscillator(),g=ac.createGain(); o.type="sine"; o.frequency.value=f;
+        g.gain.value=lev; o.connect(g); g.connect(this.pressureFilter); o.start(now); return g; };
+      branch(55,0.35); branch(110,0.20);
+      this.triGain=branch(77.8,0); this.m2Gain=branch(58.3,0);
+      const lfo=ac.createOscillator(); lfo.type="sine"; lfo.frequency.value=0.2;
+      this.lfoDepth=ac.createGain(); this.lfoDepth.gain.value=0;
+      lfo.connect(this.lfoDepth); this.lfoDepth.connect(this.pressureGain.gain); lfo.start(now);
+      // 1 s 白噪声 buffer，供 4 个纸声 / 摩擦音复用
+      const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate), d=b.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; this.noise=b;
+      this.setPressure(V2?V2.stats.pressure:25,0.1);
+    }catch(e){ this.ctx=null; } },
+  setMuted(m){ this.muted=m; if(this.master) this.master.gain.setTargetAtTime(m?0:0.8,this.ctx.currentTime,0.02); },
+  env(t,a,d,s,r,peak){ const g=this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,peak),t+a/1000);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001,peak*s),t+(a+d)/1000);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+(a+d+s+r)/1000); return g; },
+  tone(o){ if(!this.ctx||this.muted) return; const ac=this.ctx,t=ac.currentTime+(o.delay||0)/1000,
+    a=o.a||3,d=o.d||60,s=o.s||0,r=o.r||250,end=t+(a+d+s+r)/1000+0.02;
+    const osc=ac.createOscillator(); osc.type=o.type||"sine";
+    osc.frequency.setValueAtTime(o.f,t);
+    if(o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2,t+(o.glide||80)/1000);
+    const g=this.env(t,a,d,s,r,o.gain||0.3);
+    if(o.lp){ const f=ac.createBiquadFilter(); f.type="lowpass"; f.frequency.value=o.lp; osc.connect(f); f.connect(g); }
+    else osc.connect(g);
+    if(o.harm){ const h=ac.createOscillator(),hg=ac.createGain(); h.type="sine";
+      h.frequency.setValueAtTime(o.f*(o.harmMul||2),t); hg.gain.value=o.harm; h.connect(hg); hg.connect(g); h.start(t); h.stop(end); }
+    g.connect(this.sfxGain); osc.start(t); osc.stop(end); },
+  noiseBurst(o){ if(!this.ctx||this.muted||!this.noise) return; const ac=this.ctx,t=ac.currentTime,
+    a=o.a||2,d=o.d||20,s=o.s||0,r=o.r||55,end=t+(a+d+s+r)/1000+0.02;
+    const src=ac.createBufferSource(); src.buffer=this.noise;
+    const f=ac.createBiquadFilter(); f.type=o.type||"bandpass";
+    f.frequency.setValueAtTime(o.f,t); f.frequency.exponentialRampToValueAtTime(o.f2||o.f,t+(o.sweep||60)/1000); f.Q.value=o.q||0.8;
+    const g=this.env(t,a,d,s,r,(o.gain||0.16)*(o.scale||1));
+    src.connect(f); f.connect(g); g.connect(this.sfxGain); src.start(t); src.stop(end); },
+  // 事件 20：整页一声纸声，硬限频 120 ms（连点只响第一声）
+  paper(scale){ const now=performance.now(); if(now-this.lastPaper<120) return; this.lastPaper=now;
+    this.noiseBurst({f:1200*(0.92+Math.random()*0.16),f2:2600*(0.92+Math.random()*0.16),
+      sweep:60,q:0.8,a:2,d:20,r:55,gain:0.16,scale:scale==null?1:scale}); },
+  // 事件 21：三立场，同一决定的三种语气
+  stance(k){ if(k==="直陈"){ this.tone({f:392,f2:784,glide:70,a:3,d:60,s:.6,r:320,gain:.45,harm:.18,lp:6000});
+      this.tone({f:784,delay:70,a:3,d:60,s:.5,r:300,gain:.24,lp:6000}); }
+    else if(k==="隐忍") this.tone({type:"triangle",f:196,f2:165,glide:80,a:4,d:45,s:0,r:260,gain:.32,lp:600});
+    else { this.tone({f:523.25,a:3,d:70,s:.5,r:380,gain:.40,harm:.16,lp:5000});
+      this.tone({f:784,delay:90,a:3,d:70,s:.5,r:380,gain:.40,lp:5000}); } },
+  // 事件 22：线索入袋 / 暗线片段
+  clue(frag){ if(frag){ this.tone({f:330,f2:440,glide:90,a:3,d:60,s:.6,r:420,gain:.42,harm:.12,harmMul:2.76,lp:4000}); }
+    else this.tone({f:659.25,f2:880,glide:90,a:2,d:70,s:.4,r:380,gain:.38,harm:.20}); },
+  // 事件 23：数值浮字两变体
+  statFloat(k){ if(k==="p"){ this.tone({type:"triangle",f:220,f2:185,glide:60,a:2,d:30,s:0,r:180,gain:.30,lp:900});
+      this.noiseBurst({f:900,f2:900,sweep:30,d:30,r:30,gain:.10}); }
+    else this.tone({f:784,f2:1046,glide:60,a:2,d:30,s:0,r:220,gain:.28,harm:.15}); },
+  // 事件 24：章末邸报展开
+  gazette(){ this.noiseBurst({f:700,f2:2200,sweep:350,q:.7,a:6,d:120,s:.5,r:300,gain:.30});
+    this.tone({f:110,a:6,d:120,s:.4,r:300,gain:.22,lp:400}); },
+  // 事件 25：四阈值（前两档不协和，后两档协和），在 GazetteOpen 后 ≥200ms 调用
+  threshold(k){
+    if(k==="a"){ this.tone({type:"sawtooth",f:110,a:2,d:80,s:.7,r:500,gain:.32,lp:1200});
+      this.tone({type:"sawtooth",f:116.5,a:2,d:80,s:.7,r:500,gain:.30,lp:1200});
+      this.noiseBurst({f:1400,f2:1400,d:40,r:60,gain:.14});
+      if(this.pressureGain) this.pressureGain.gain.setTargetAtTime(this.pressureGain.gain.value+0.03,this.ctx.currentTime,0.6); }
+    else if(k==="b"){ this.tone({type:"triangle",f:165,f2:98,glide:140,a:2,d:60,s:0,r:300,gain:.40,lp:700});
+      this.noiseBurst({f:600,f2:300,sweep:50,d:50,r:90,gain:.12}); }
+    else if(k==="c"){ [587.33,880,1174.66].forEach((f,i)=>this.tone({f,delay:i*110,a:4,d:90,s:.5,r:480,gain:.42,harm:.12,lp:6000})); }
+    else { [523.25,659.25,783.99,1046.5].forEach((f,i)=>this.tone({f,delay:i*100,a:5,d:100,s:.6,r:620,gain:.45,lp:7000})); } },
+  // 事件 26：指认卡落位；第三枚尾长加倍
+  accuse(last){ this.tone({f:294,a:1,d:30,s:0,r:last?420:180,gain:.26});
+    this.noiseBurst({f:1800,f2:1800,q:1,a:1,d:25,r:30,gain:.16*(last?1.2:1)}); },
+  // 事件 27：三档结局（边界小字出现前 0.2s 触发）
+  ending(tier){
+    if(tier==="a") [523.25,587.33,659.25,783.99,880,1046.5].forEach((f,i)=>this.tone({f,delay:i*130,a:5,d:100,s:.6,r:1400,gain:.50,lp:6000}));
+    else if(tier==="b"){ this.tone({f:659.25,a:4,d:60,s:.4,r:900,gain:.38,lp:4000});
+      this.tone({f:987.77,delay:200,a:4,d:60,s:.4,r:900,gain:.34,lp:4000}); }
+    else { this.tone({f:392,f2:196,glide:1200,a:8,d:120,s:.6,r:1200,gain:.42,harm:.10,harmMul:2.76,lp:2000}); } },
+  fadePressure(sec){ if(!this.pressureGain) return;
+    this.pressureGain.gain.setTargetAtTime(0,this.ctx.currentTime,Math.max(0.05,sec/3)); },
+  // P → gain / cutoff / 三全音 / 小二度 / BGM duck，全部平滑过渡（禁止直接赋值 .value）
+  setPressure(P,fast){ if(!this.ctx||!this.pressureGain) return;
+    let i=0; while(i<PRESSURE_CURVE.length-2&&P>PRESSURE_CURVE[i+1][0]) i++;
+    const a=PRESSURE_CURVE[i],b=PRESSURE_CURVE[i+1],k=(P-a[0])/(b[0]-a[0]||1);
+    const v=a.map((x,j)=>x+(b[j]-x)*k),now=this.ctx.currentTime,tc=fast||0.6;
+    const g=v[1]*BED_TRIM;
+    this.pressureGain.gain.setTargetAtTime(g,now,tc);
+    this.pressureFilter.frequency.setTargetAtTime(v[2],now,tc);
+    this.triGain.gain.setTargetAtTime(v[3]*0.25,now,tc);
+    this.m2Gain.gain.setTargetAtTime(v[4]*0.25,now,tc);
+    this.lfoDepth.gain.setTargetAtTime(g*0.15,now,tc);
+    this.musicGain.gain.setTargetAtTime(v[5],now,tc); },
+  tick(c){ // 星盘刻度「咔哒」
+    if(!this.ctx||this.muted) return; const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type="triangle"; o.frequency.setValueAtTime(800+900*c,t);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);
+    o.connect(g); g.connect(this.sfxGain); o.start(t); o.stop(t+0.08); },
+  bell(){ // 验天成功「钟鸣」：三声上行，带泛音
+    if(!this.ctx||this.muted) return; const t0=this.ctx.currentTime, notes=[523.25,659.25,783.99], parts=[[1,1,2.4],[2,.45,1.6],[3.01,.22,1.1],[4.2,.1,.8]];
+    notes.forEach((f,i)=>{ const t=t0+i*0.36; parts.forEach(([m,amp,dur])=>{ const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+      o.type="sine"; o.frequency.value=f*m; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.22*amp,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(this.sfxGain); o.start(t); o.stop(t+dur+0.05); }); }); }
+};
+
+// ---------- 全局状态 ----------
+const cv=$("cv"), ctx=cv.getContext("2d");
+let W=0,H=0;
+const G={ state:"title", li:0, lv:null, rings:[], cons:[], R:200, cx:0, cy:0, fs:12,
+  drag:null, stable:0, fx:null, gazeT:0, tutActive:false, tutSeen:false, selected:0, time:0, saved:0 };
+const grads={};
+try{ G.saved=clamp(parseInt(localStorage.getItem("tuibu_lv")||"0",10)||0,0,LEVELS.length-1); }catch(e){}
+
+/* ===== v2.0 存档与权谋状态 ===== */
+const V2KEY="tuibu_xuan_v2_save";
+function freshV2(){return {version:2,chapter:1,sceneId:"",flags:{},stats:{pressure:25,trust:20},clues:[],archive:[],
+  fragments:[false,false,false],puzzle:{},stars:{},settings:{muted:false,reduceMotion:false,skipSeen:true},lost:[],attempts:0};}
+let V2=freshV2();
+function loadV2(){
+  try{
+    const raw=localStorage.getItem(V2KEY); if(!raw){V2=freshV2();return;}
+    const o=JSON.parse(raw);
+    if(!o||o.version!==2||!o.stats||typeof o.stats.pressure!=="number"||typeof o.stats.trust!=="number"||
+       !Array.isArray(o.clues)||!Array.isArray(o.archive)||!Array.isArray(o.fragments)||o.fragments.length!==3) throw new Error("bad save");
+    const f=freshV2();
+    V2={version:2,chapter:clamp(o.chapter|0||1,1,3),sceneId:typeof o.sceneId==="string"?o.sceneId:"",
+        flags:o.flags&&typeof o.flags==="object"?o.flags:{},
+        stats:{pressure:clamp(o.stats.pressure,0,100),trust:clamp(o.stats.trust,0,100)},
+        clues:o.clues.filter(x=>typeof x==="string"&&CLUES[x]),archive:o.archive.filter(x=>typeof x==="string"),
+        fragments:o.fragments.map(Boolean),puzzle:o.puzzle&&typeof o.puzzle==="object"?o.puzzle:{},
+        stars:o.stars&&typeof o.stars==="object"?o.stars:{},
+        settings:Object.assign(f.settings,o.settings&&typeof o.settings==="object"?o.settings:{}),
+        lost:Array.isArray(o.lost)?o.lost.filter(x=>typeof x==="string"):[],attempts:o.attempts|0||0};
+  }catch(e){ V2=freshV2(); try{localStorage.removeItem(V2KEY);}catch(_e){} }
+}
+function saveV2(){ try{ localStorage.setItem(V2KEY,JSON.stringify(V2)); }catch(e){} }
+function hasClue(id){ return V2.clues.indexOf(id)>=0; }
+function addClue(id){ if(!CLUES[id]||hasClue(id)) return; V2.clues.push(id); if(V2.archive.indexOf(id)<0) V2.archive.push(id); }
+function markArchive(id){ if(V2.archive.indexOf(id)<0) V2.archive.push(id); }
+function wasRead(id){ return V2.archive.indexOf("s:"+id)>=0; }
+function markRead(id){ markArchive("s:"+id); }
+const stat=(s)=>V2.stats[s];
+function applyDelta(dp,dt){
+  V2.stats.pressure=clamp(V2.stats.pressure+dp,0,100);
+  V2.stats.trust=clamp(V2.stats.trust+dt,0,100);
+  updatePolitics(); saveV2();
+}
+function floatNum(label,d,type){
+  const box=$("numfloat"); if(!box) return;
+  const e=document.createElement("div"); e.className="nf "+type;
+  e.textContent=label+" "+(d>=0?"+":"−")+Math.abs(d);
+  while(box.children.length>=3) box.removeChild(box.firstChild);
+  box.appendChild(e); setTimeout(()=>{ if(e.parentNode) e.parentNode.removeChild(e); },960);
+}
+function pulseTick(type,value){
+  const track=$("trk-"+type); if(!track) return;
+  const ticks=track.querySelectorAll(".pol-tick");
+  ticks.forEach(t=>{ const n=parseInt(t.firstChild.textContent,10);
+    if(n===value){ t.classList.remove("pulse"); void t.offsetWidth; t.classList.add("pulse"); setTimeout(()=>t.classList.remove("pulse"),260); } });
+}
+function updatePolitics(){
+  $("fill-p").style.width=V2.stats.pressure+"%"; $("fill-t").style.width=V2.stats.trust+"%";
+  $("val-p").textContent=V2.stats.pressure; $("val-t").textContent=V2.stats.trust;
+  Sound.setPressure(V2.stats.pressure); // 压迫床跨章继承，只随 P 变，不随 T / 章节重置
+}
+loadV2();
+try{ Sound.muted=!!V2.settings.muted; $("btn-mute").textContent=Sound.muted?"静":"音"; }catch(e){}
+
+// ---------- 模型：关卡 / 约束 ----------
+function loadLevel(i){
+  G.li=i; const lv=LEVELS[i]; G.lv=lv;
+  G.rings=lv.rings.map(r=>{ const d=RING_DEFS[r.def]; return { d, r0:r.r0??d.r0, r1:r.r1??d.r1, theta:r.start, start:r.start,
+    vel:0, mode:"idle", snap:null, lastTick:Math.floor(r.start/(360/d.ticks)), drive:r.drive||[], locked:!!r.locked, close:null, err:null, lastMoveT:0 }; });
+  G.cons=lv.constraints.map(c=>({a:c.a,ma:c.ma,b:c.b,mb:c.mb??0,text:c.text,req:c.requiresClue||null,err:180,st:"far"}));
+  G.stable=0; G.fx=null; G.drag=null;
+  G.selected=G.rings.findIndex(r=>!r.locked);
+  G.tutActive=!!lv.tutorial&&!G.tutSeen;
+  evaluate();
+}
+function absAngle(ring,mi){ return ring.theta+ring.d.markers[mi].angle; }
+function evaluate(){ // 计算每条约束误差；环的「接近度」= 以该环为 a 的约束的平均误差
+  const lv=G.lv, sum={},cnt={};
+  for(const c of G.cons){ const angA=absAngle(G.rings[c.a],c.ma);
+    const angB=c.b<0?0:absAngle(G.rings[c.b],c.mb);
+    c.err=Math.abs(wrap180(angA-angB));
+    c.st=c.err<=lv.tol?"ok":(c.err<=lv.tol*3?"near":"far");
+    sum[c.a]=(sum[c.a]||0)+c.err; cnt[c.a]=(cnt[c.a]||0)+1; }
+  G.rings.forEach((r,i)=>{ if(cnt[i]){ r.err=sum[i]/cnt[i]; r.close=clamp01(1-r.err/lv.hintWindow); } else { r.err=null; r.close=null; } });
+}
+const allOk=()=>G.cons.every(c=>c.err<=G.lv.tol);
+const settled=()=>G.rings.every(r=>r.mode==="idle");
+function tickCross(r,force){ const step=360/r.d.ticks, k=Math.floor(r.theta/step); if(force||k!==r.lastTick){ r.lastTick=k; Sound.tick(r.close||0); } }
+function rotateBy(i,d){ const r=G.rings[i]; r.theta+=d; tickCross(r); for(const dr of r.drive){ G.rings[dr.ring].theta+=d*dr.ratio; } }
+function beginSnap(r){ const s=G.lv.snap,to=Math.round(r.theta/s)*s; r.snap={from:r.theta,to,t0:G.time}; r.mode="snap"; r.vel=0; }
+function resetRings(){ for(const r of G.rings){ r.theta=r.start; r.vel=0; r.mode="idle"; r.snap=null; } G.stable=0; evaluate(); }
+
+// ---------- 输入：Pointer Events 拖拽（鼠标 / 触摸统一） ----------
+function evPos(e){ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+function ringAt(x,y){ // 命中：落在环带内（含两侧 8px 容差）；锁定环不可选
+  const dist=Math.hypot(x-G.cx,y-G.cy); let best=-1,bestD=1e9;
+  G.rings.forEach((r,i)=>{ if(r.locked) return; const ro=r.r1*G.R,ri=r.r0*G.R;
+    if(dist>=ri-8&&dist<=ro+8){ const d=dist<ri?ri-dist:dist>ro?dist-ro:0; if(d<bestD){bestD=d;best=i;} } });
+  return best;
+}
+cv.addEventListener("pointerdown",e=>{ if(G.state!=="play"||G.drag) return; const p=evPos(e),i=ringAt(p.x,p.y); if(i<0) return;
+  try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+  const r=G.rings[i]; r.mode="drag"; r.vel=0; r.snap=null; r.lastMoveT=performance.now();
+  G.drag={id:e.pointerId,ring:i,lastA:Math.atan2(p.y-G.cy,p.x-G.cx)/D2R,moved:0}; G.selected=i; cv.classList.add("dragging"); });
+cv.addEventListener("pointermove",e=>{ if(!G.drag||e.pointerId!==G.drag.id) return; const p=evPos(e),a=Math.atan2(p.y-G.cy,p.x-G.cx)/D2R;
+  const d=wrap180(a-G.drag.lastA); G.drag.lastA=a; rotateBy(G.drag.ring,d); G.drag.moved+=Math.abs(d);
+  const r=G.rings[G.drag.ring],now=performance.now(),dt=Math.max(1,now-r.lastMoveT)/1000; r.lastMoveT=now;
+  r.vel=clamp(r.vel*0.6+(d/dt)*0.4,-VEL_MAX,VEL_MAX); });
+function endDrag(e){ if(!G.drag||e.pointerId!==G.drag.id) return; const r=G.rings[G.drag.ring]; G.drag=null; cv.classList.remove("dragging");
+  if(Math.abs(r.vel)>INERTIA_MIN*2&&performance.now()-r.lastMoveT<90){ r.mode="inertia"; } else { beginSnap(r); } }
+cv.addEventListener("pointerup",endDrag); cv.addEventListener("pointercancel",endDrag);
+window.addEventListener("keydown",e=>{ const k=e.key;
+  if(k==="Escape"){ if(G.state==="story"){ e.preventDefault(); advanceScene(); }
+    else if(G.state==="gaze"){ e.preventDefault(); advance(); }
+    else if(G.state==="chapter"){ e.preventDefault(); $("btn-chapter-next").click(); }
+    else if(G.state==="dossier"){ e.preventDefault(); closeDossier(); }
+    return; }
+  if(G.state!=="play") return;
+  if(k>="1"&&k<="9"){ const i=+k-1; if(G.rings[i]&&!G.rings[i].locked) G.selected=i; }
+  else if(k==="ArrowLeft"||k==="ArrowRight"){ const r=G.rings[G.selected]; if(!r||r.locked) return; e.preventDefault();
+    r.mode="idle"; r.snap=null; rotateBy(G.selected,k==="ArrowLeft"?-G.lv.snap:G.lv.snap); } });
+
+// ---------- 状态机 ----------
+// title → intro → play → link(星连线) → fade(淡出) → gaze(星空静观) → intro(下一关) | finale
+// 无失败态：偏差只表现为环发暗、准针变冷色。
+function setState(s){ G.state=s; const play=s==="play";
+  $("hud").classList.toggle("show",play||s==="link"||s==="fade");
+  $("politics").classList.toggle("show",play||s==="story"||s==="link"||s==="fade");
+  show("scr-title",s==="title"); show("scr-intro",s==="intro"); show("scr-finale",s==="finale");
+  show("scr-story",s==="story"); show("scr-chapter",s==="chapter"); show("scr-accuse",s==="accuse"); show("scr-ending",s==="ending");
+  if(s!=="dossier") show("scr-dossier",false);
+  if(s!=="play") $("note-card").classList.add("hidden2");
+  const gz=$("scr-gaze"); show("scr-gaze",s==="gaze");
+  if(s==="gaze"){ gz.classList.add("gaze"); $("gaze-text").classList.remove("show"); $("btn-next").classList.remove("show");
+    $("btn-gaze-skip").classList.toggle("hidden2",!V2.flags.gazeSeen); G.gazeT=0; }
+  if(!play&&G.drag){ endDrag({pointerId:G.drag.id}); }
+  if(play) resize(); // HUD 显示后按其实际高度重算盘面位置
+}
+function show(id,on){ $(id).classList.toggle("hidden",!on); }
+function openIntro(i){ loadLevel(i); buildHud(); setState("intro"); }
+function computeRating(){
+  const ch=V2.chapter, key="ch"+ch;
+  const need=(G.cons.find(c=>c.req)||{}).req;
+  let r="密合";
+  if((need&&!hasClue(need))||(ch===1&&V2.fen!==2)||V2.attempts>3) r="疏";
+  else if(V2.attempts>0) r="近";
+  if(ch===1&&V2.fen===1){ toast("疏：照抄了奏折上的错数"); }
+  else if(r==="疏"&&need&&!hasClue(need)) toast("疏：虽合天象，然无据可陈");
+  V2.puzzle[key]=r; V2.stars[key]=RATING_STAR[r]; V2.attempts=0;
+  const pt=RATING_PT[r]; applyDelta(pt[0],pt[1]);
+  floatNum("压力",pt[0],"p"); Sound.statFloat("p");
+  setTimeout(()=>{ floatNum("信任",pt[1],"t"); Sound.statFloat("t"); },120);
+  checkFragments(ch,r); saveV2(); return r;
+}
+function checkFragments(ch,rating){
+  const ok=rating!=="疏"; let fresh=false;
+  if(ch===1&&ok&&hasClue("c1_gazette")&&!V2.fragments[0]){ V2.fragments[0]=true; fresh=true; }
+  if(ch===2&&ok&&hasClue("c2_translation")&&!V2.fragments[1]){ V2.fragments[1]=true; fresh=true; }
+  if(ch===3&&ok&&V2.flags["食既坚持"]&&!V2.fragments[2]){ V2.fragments[2]=true; fresh=true; }
+  const got=V2.fragments.filter(Boolean).length;
+  if(fresh) Sound.clue(true);
+  if(got>0) setTimeout(()=>toast("指认片段 "+got+"/3 已入囊"),900);
+}
+function startLink(){ // 成功演出：约束涉及的星点 + 盘面附近的背景星，按角度排序连成「星官」闭环
+  computeRating();
+  Sound.bell(); const pts=[];
+  for(const c of G.cons){ for(const [ri,mi] of [[c.a,c.ma],[c.b,c.mb]]){ if(ri<0) continue; const ang=absAngle(G.rings[ri],mi),r=G.rings[ri],rr=(r.r0+r.r1)/2*G.R;
+      if(!pts.some(p=>p.ri===ri&&Math.abs(wrap180(p.ang-ang))<0.5)) pts.push({ang,rr,mark:true}); } }
+  const bg=[]; for(const s of STARS_BG){ const x=s.x*W-G.cx,y=s.y*H-G.cy,d=Math.hypot(x,y); if(d>G.R*0.35&&d<G.R*1.1&&s.b>0.6) bg.push({ang:(Math.atan2(y,x)/D2R+90+360)%360,rr:d}); }
+  bg.sort((a,b)=>b.rr-a.rr); pts.push(...bg.slice(0,Math.min(10,bg.length)));
+  pts.sort((p,q)=>p.ang-q.ang); G.fx={t:0,phase:"link",pts}; setState("link");
+}
+function updateFx(dt){ if(!G.fx) return; G.fx.t+=dt; const t=G.fx.t;
+  if(G.fx.phase==="link"&&t>=SHOW.linkDur){ G.fx.phase="fade"; G.fx.t=0; }
+  else if(G.fx.phase==="fade"&&t>=SHOW.fadeDur){ G.fx=null; setState("gaze");
+    $("gaze-text").innerHTML=G.lv.gaze+'<span class="gaze-echo">'+GAZE_ECHO[G.li]+'</span>'; } }
+function advance(){ // 星空静观 → 章末邸报
+  if(G.state!=="gaze") return;
+  V2.flags.gazeSeen=true; saveV2(); showChapterEnd();
+}
+function showChapterEnd(){
+  const ch=V2.chapter, pt=CHAPTER_PT[ch-1];
+  applyDelta(pt[0],pt[1]);
+  const once=k=>{ if(V2.flags[k]) return false; V2.flags[k]=true; return true; };
+  const ev=[],sounds=[]; const P=V2.stats.pressure,T=V2.stats.trust;
+  if(P>=70&&T<50&&once("弹劾")){ applyDelta(0,-5); V2.lost="c2_secret"; sounds.push("a");
+    ev.push("〔弹劾〕保守派交章论劾，下一章少一条可取的密信。信任 −5。"); pulseTick("p",70); }
+  if(P>=90&&once("搁置")){ ev.push("〔搁置〕皇帝留中不报，修历之议暂止。"); if(!sounds.length) sounds.push("a"); pulseTick("p",90); }
+  if(ch===2&&P>=60&&once("削经费")){ sounds.push("b");
+    ev.push("〔削经费〕望远镜演出的次要项被砍，只余一帧静态。"); pulseTick("p",70); }
+  if(T>=60&&once("问新法")){ addClue("c_extra_secret"); sounds.push("c");
+    ev.push("〔问新法〕上问新法，追加一条密信线索。"); pulseTick("t",60); }
+  if(T>=80&&once("朝议采信")){ sounds.push("d");
+    ev.push("〔朝议采信〕终章最佳结局档已开启。"); pulseTick("t",80); }
+  if(!ev.length) ev.push("朝堂无大风浪——见步行步，且把这一步记下。");
+  const r=V2.puzzle["ch"+ch]||"密合";
+  $("chapter-card").innerHTML='<div class="sp">邸报</div><div class="body">'+
+    '<div style="font-size:18px;color:#f0d890;margin-bottom:8px">崇祯'+(ch===1?"二年":ch===2?"四年":"七年")+' · 章末邸报</div>'+
+    '<table class="cmp"><tr><td>你的推步</td><td>「'+r+'」</td></tr>'+
+    '<tr><td>新法（徐 / 李、汤）</td><td>验 '+TAGCHIP.fact+'</td></tr>'+
+    '<tr><td>大统</td><td>疏（定性） '+TAGCHIP.verify+'</td></tr>'+
+    '<tr><td>回回</td><td>疏（定性） '+TAGCHIP.verify+'</td></tr></table>'+
+    '<p class="smallnote">此判断据历局一方文献；游戏内为简化示意。</p>'+
+    '<p class="evt">'+ev.join("<br>")+'</p></div>';
+  saveV2(); setState("chapter");
+  Sound.gazette(); // 事件 24：与「邸报」竖排标题对齐
+  sounds.forEach((k,i)=>setTimeout(()=>Sound.threshold(k),220+i*180)); // 事件 25：邸报后 ≥200ms
+}
+function update(dt){
+  if(G.state==="title"){ G.rings.forEach((r,i)=>{ r.theta+=dt*(i%2?-3:3); }); return; }
+  if(G.state==="play"){
+    for(const r of G.rings){
+      if(r.mode==="inertia"){ r.theta+=r.vel*dt; r.vel*=Math.exp(-INERTIA_DAMP*dt); tickCross(r); if(Math.abs(r.vel)<INERTIA_MIN) beginSnap(r); }
+      else if(r.mode==="snap"){ const k=clamp01((G.time-r.snap.t0)*1000/SNAP_MS); r.theta=lerp(r.snap.from,r.snap.to,easeOut(k));
+        if(k>=1){ r.theta=wrap360(r.snap.to); r.mode="idle"; r.snap=null; } } }
+    evaluate();
+    if(allOk()&&settled()){ G.stable+=dt; if(G.stable>=STABLE_NEED) startLink(); } else G.stable=0;
+    if(G.tutActive&&G.drag&&G.drag.moved>10){ G.tutActive=false; G.tutSeen=true; $("toast").classList.remove("show"); }
+    renderHud();
+  } else if(G.fx){ updateFx(dt); }
+  else if(G.state==="gaze"){ G.gazeT+=dt;
+    if(G.gazeT>SHOW.gazeTextDelay) $("gaze-text").classList.add("show");
+    if(G.gazeT>SHOW.gazeBtnDelay) $("btn-next").classList.add("show");
+    if(G.gazeT>SHOW.gazeAuto) advance(); }
+}
+
+// ---------- UI ----------
+let hudCache="";
+function goalLocked(c){ return !!(c.req&&!hasClue(c.req)); }
+function renderHud(){ // 只在状态变化时改 DOM
+  const key=G.li+"|"+G.cons.map(c=>c.st+":"+(goalLocked(c)?0:1)).join(",");
+  if(key===hudCache) return; hudCache=key;
+  G.cons.forEach((c,i)=>{ const li=$("goal-list").children[i]; const lock=goalLocked(c);
+    li.className=lock?"":c.st; li.textContent=lock?"？ "+c.text+"（未读线索）":c.text; });
+  $("pills").innerHTML=LEVELS.map((l,i)=>`<div class="pill ${i===G.li?"active":(i<G.li?"done":"")}">${l.numeral}</div>`).join("");
+}
+function buildHud(){ const lv=G.lv; $("goal-title").textContent="第"+lv.numeral+"推 · "+lv.goal;
+  $("goal-list").innerHTML=lv.constraints.map(c=>`<li>${c.text}</li>`).join("");
+  $("fen-box").classList.toggle("hidden2",G.li!==0);
+  Array.prototype.forEach.call($("fen-box").querySelectorAll("button"),b=>b.classList.toggle("on",+b.dataset.fen===V2.fen));
+  hudCache=""; renderHud(); }
+let toastTimer=0;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2400); }
+
+/* ===== v2.0 文本场景 ===== */
+const CLS={dialog:"tc-dialog",note:"tc-note",gazette:"tc-gazette",memo:"tc-memo",page:"tc-page",record:"tc-record",secret:"tc-secret"};
+let pageRun=0,lastCardType="";
+function pageScale(){ pageRun++; return pageRun===1?1:pageRun===2?0.7:0.5; }
+function scene(){ return (SCENES[V2.chapter-1]||[]).find(s=>s.id===V2.sceneId)||null; }
+function startStory(ch,fresh){
+  V2.chapter=clamp(ch,1,3); V2.fen=undefined;
+  const list=SCENES[V2.chapter-1];
+  if(fresh||!list.some(s=>s.id===V2.sceneId)) V2.sceneId=list[0].id;
+  saveV2(); loadLevel(V2.chapter-1); buildHud(); setState("story"); renderScene({enter:true});
+}
+function renderScene(opts){
+  const sc=scene(); if(!sc){ V2.sceneId=""; saveV2(); openIntro(V2.chapter-1); return; }
+  const seen=wasRead(sc.id); markRead(sc.id);
+  if(sc.type!==lastCardType){ pageRun=0; lastCardType=sc.type; }
+  const clueBefore=V2.clues.length; let lostApplied=false;
+  (sc.clues||[]).forEach(id=>{
+    if(V2.lost===id){ markArchive(id); lostApplied=true; toast("此条未取（图鉴仍留「未取」）"); }
+    else addClue(id);
+  });
+  if(lostApplied){ V2.lost=null; }
+  if(opts&&opts.enter){
+    const chars=sc.body.replace(/<[^>]+>/g,"").length;
+    Sound.paper(chars>120?0.10:pageScale()); // 长页只给极轻一声，随后静音；连续翻页 ×0.7 / ×0.5
+  }
+  if(V2.clues.length>clueBefore) Sound.clue(false); // 事件 22：线索入袋
+  updatePolitics(); buildHud(); saveV2();
+  const card=$("story-card"); card.className="tcard "+(CLS[sc.type]||"tc-dialog");
+  $("scr-story").classList.toggle("dialog-mode",sc.type==="dialog");
+  let html='<div class="sp">'+sc.sp+'</div><div class="body">'+sc.body+'</div>';
+  if(sc.src) html+='<div class="src">'+sc.src+'</div>';
+  if(sc.tag) html+='<div>'+TAGCHIP[sc.tag]+'</div>';
+  if(sc.choice){
+    const n=(sc.clues||[]).length+Object.keys(V2.flags).length;
+    html+='<div class="choices">'+sc.choice.opts.map((o,i)=>{
+      const dis=o.need&&n<o.need;
+      return '<button data-opt="'+i+'"'+(dis?' disabled':'')+'><span class="k">'+o.k+'</span>'+o.text+
+        '<small>'+o.sub+(dis?' · 需持有至少一条线索':'')+'</small></button>';
+    }).join("")+'</div>';
+  }
+  card.innerHTML=html;
+  $("btn-story-next").classList.toggle("hidden2",!!sc.choice);
+  $("btn-story-skip").classList.toggle("hidden2",!seen);
+}
+function advanceScene(fromChoice){
+  const list=SCENES[V2.chapter-1], i=list.findIndex(s=>s.id===V2.sceneId);
+  if(i+1<list.length){ V2.sceneId=list[i+1].id; saveV2(); renderScene({enter:!fromChoice}); }
+  else { V2.sceneId=""; saveV2(); openIntro(V2.chapter-1); }
+}
+function applyChoice(i){
+  const sc=scene(); if(!sc||!sc.choice) return;
+  const o=sc.choice.opts[i]; if(!o||(o.need&&V2.clues.length<o.need)) return;
+  pageRun=0; // 选择点重置翻页递减
+  applyDelta(o.p,o.t);
+  setTimeout(()=>Sound.stance(o.k),150); // 选择点先留 150ms 静默
+  setTimeout(()=>{ floatNum("信任",o.t,"t"); Sound.statFloat("t"); },230);
+  setTimeout(()=>{ floatNum("压力",o.p,"p"); Sound.statFloat("p"); },350);
+  V2.flags[o.flag]=true;
+  if(o.lose){ const k=V2.clues.indexOf(o.lose); if(k>=0) V2.clues.splice(k,1); markArchive(o.lose); toast("线索未取："+(CLUES[o.lose]?CLUES[o.lose].name:"密信")); }
+  if(o.correct) V2.flags["食既坚持"]=true;
+  saveV2(); advanceScene(true);
+}
+$("story-card").addEventListener("click",e=>{ const b=e.target.closest("button[data-opt]"); if(b) applyChoice(+b.dataset.opt); });
+$("btn-story-next").onclick=()=>advanceScene(false);
+$("btn-story-skip").onclick=()=>advanceScene(false);
+
+/* ===== v2.0 线索背包 / 图鉴 ===== */
+let dossierTab="all";
+function openDossier(tab){ dossierTab=tab||"all"; show("scr-dossier",true); renderDossier(); }
+function closeDossier(){ show("scr-dossier",false); }
+function renderDossier(){
+  const types=[["all","全部"],["memo","奏折"],["gazette","邸报"],["record","交食"],["page","译书"],["secret","密信"]];
+  $("dossier-tabs").innerHTML=types.map(t=>'<button data-tab="'+t[0]+'" class="'+(dossierTab===t[0]?"on":"")+'">'+t[1]+'</button>').join("");
+  const ids=Object.keys(CLUES).filter(id=>dossierTab==="all"||CLUES[id].type===dossierTab);
+  $("dossier-body").innerHTML=ids.map(id=>{
+    const c=CLUES[id], got=hasClue(id), seen=V2.archive.indexOf(id)>=0;
+    if(!seen) return '<div class="clue-item locked" data-id="'+id+'"><span class="q">？</span><span>未读 · 待取</span></div>';
+    return '<div class="clue-item'+(got?"":" locked")+'" data-id="'+id+'"><div class="ci-t">'+(got?"":'？ ')+c.name+'</div>'+
+      '<div class="ci-s">'+c.source+' · '+c.type+(got?"":" · 未取")+'</div></div>';
+  }).join("")+'<div class="clue-detail" id="clue-detail">点选条目回看全文。「需核实 / 虚构」按 GDD 标注，未读条目不显示任何数字。</div>';
+}
+$("dossier-tabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-tab]"); if(b){ dossierTab=b.dataset.tab; renderDossier(); } });
+$("dossier-body").addEventListener("click",e=>{
+  const it=e.target.closest(".clue-item[data-id]"); if(!it) return;
+  const c=CLUES[it.dataset.id], got=hasClue(it.dataset.id);
+  $("clue-detail").innerHTML='<div style="color:#f0d890;font-size:15px">'+c.name+'</div>'+c.src+
+    '<div style="margin-top:8px">'+(got?c.text:"（未取：此处不显示数字）")+'</div>'+
+    '<div style="margin-top:8px">'+TAGCHIP[c.tag]+'</div>'+
+    '<div style="font-size:13px;color:#c8cdd8;margin-top:8px">推导提示：'+(got?c.hint:"先取得此线索")+'</div>';
+});
+$("btn-dossier-close").onclick=closeDossier;
+
+/* ===== v2.0 终章指认与结局 ===== */
+let placed={};
+function showAccuse(){
+  placed={}; revealTimer.length=0;
+  const list=$("frag-list"), n=V2.fragments.filter(Boolean).length;
+  list.innerHTML=FRAG_INFO.map((f,i)=>V2.fragments[i]
+    ? '<div class="frag" draggable="true" data-i="'+i+'"><span class="no">'+f.no+'</span><h4>'+f.name+'</h4><p>'+f.desc+'</p><button class="pick-btn" data-pick="'+i+'">点选置入</button></div>'
+    : '<div class="frag missing"><span class="q">？</span></div>').join("");
+  const dz=$("dropzone"); dz.className="dropzone"; dz.textContent="将片段置于此";
+  $("reveal").className="reveal hidden2"; $("reveal").innerHTML="";
+  $("btn-reveal-next").classList.add("hidden2");
+  $("btn-accuse").classList.toggle("hidden2",n===0);
+  setState("accuse");
+}
+const revealTimer=[];
+function place(i){
+  const card=$("frag-list").querySelector('.frag[data-i="'+i+'"]'); if(!card||!V2.fragments[i]) return;
+  card.classList.add("picked"); placed[i]=true;
+  const dz=$("dropzone"); dz.textContent="已置入 "+Object.keys(placed).length+" / "+V2.fragments.filter(Boolean).length+" 枚";
+  dz.classList.remove("over");
+  $("btn-accuse").classList.remove("hidden2");
+  $("reveal").setAttribute("aria-live","polite"); $("reveal").textContent="指认片段 "+(i+1)+" 已选中";
+  const total=V2.fragments.filter(Boolean).length;
+  if(Object.keys(placed).length<=total) Sound.accuse(Object.keys(placed).length>=3); // 事件 26：第三枚尾长加倍
+}
+$("frag-list").addEventListener("click",e=>{ const b=e.target.closest("button[data-pick]"); if(b) place(+b.dataset.pick); });
+$("frag-list").addEventListener("dragstart",e=>{ const c=e.target.closest(".frag[data-i]"); if(!c) return;
+  try{ e.dataTransfer.setData("text/plain",c.dataset.i); e.dataTransfer.effectAllowed="move"; }catch(err){} });
+const dz=$("dropzone");
+dz.addEventListener("dragover",e=>{ e.preventDefault(); dz.classList.add("over"); });
+dz.addEventListener("dragleave",()=>dz.classList.remove("over"));
+dz.addEventListener("drop",e=>{ e.preventDefault(); dz.classList.remove("over");
+  let i=parseInt(e.dataTransfer?e.dataTransfer.getData("text/plain"):"-1",10);
+  if(!isNaN(i)&&V2.fragments[i]) place(i); else { dz.classList.add("bad"); setTimeout(()=>dz.classList.remove("bad"),200); } });
+$("btn-accuse").onclick=confirmAccuse;
+function confirmAccuse(){
+  const n=V2.fragments.filter(Boolean).length, rv=$("reveal");
+  $("toast").classList.remove("show"); dz.textContent="泄露者 · 指认已定";
+  rv.className="reveal"; rv.innerHTML=""; $("btn-accuse").classList.add("hidden2");
+  if(n>=3){
+    const j=document.createElement("div"); j.className="jade-line"; rv.appendChild(j);
+    ["监中一书吏","两头下注","书成而未颁"].forEach((s,k)=>{
+      const d=document.createElement("div"); d.className="line"+(k?" delay"+k:""); d.textContent=s; rv.appendChild(d);
+      revealTimer.push(setTimeout(()=>{},300+k*240));
+    });
+    revealTimer.push(setTimeout(()=>$("btn-reveal-next").classList.remove("hidden2"),2200));
+  } else if(n===2){
+    const d=document.createElement("div"); d.className="line partial"; d.textContent="有内鬼"; rv.appendChild(d);
+    revealTimer.push(setTimeout(()=>$("btn-reveal-next").classList.remove("hidden2"),1100));
+  } else {
+    $("frag-list").classList.add("dim"); dz.className="dropzone";
+    revealTimer.push(setTimeout(showEnding,900));
+  }
+}
+$("btn-reveal-next").onclick=showEnding;
+function showEnding(){
+  const n=V2.fragments.filter(Boolean).length, P=V2.stats.pressure, T=V2.stats.trust;
+  let title,text,tier;
+  if(P>=90||n<=1){
+    tier="c";
+    title="丙 · 见步行步（下）";
+    text="皇帝搁置修历。你把推算抄成私册，只待后人——影子落在你脚下。次年，北京城破；1644 年，汤若望把这部历书献给清廷，改名《西洋新法历书》。";
+  } else if(n>=3&&T>=80&&P<90){
+    tier="a";
+    title="甲 · 采信（上）";
+    text="指认监中一书吏，两头下注之事败露。李天经与汤若望以实测立朝，新法渐得采信。历书成，四十六种一百三十七卷——书成，而未颁。";
+  } else {
+    tier="b";
+    title="乙 · 存疑（中）";
+    text="只揭出「有内鬼」，未得其人。书吏调离，历局整肃。你留下一册手记，把每一步推写清楚。";
+  }
+  $("ending-title").textContent=title; $("ending-text").textContent=text;
+  $("ending-boundary").textContent="";
+  setState("ending");
+  Sound.ending(tier); // 事件 27：边界小字出现前 0.2 s
+  setTimeout(()=>{ $("ending-boundary").innerHTML='本作人物徐光启、邓玉函、汤若望、李天经、魏文魁及交食/历书事件为史实；'+
+    '主角、监中书吏、弹劾与结局分支为虚构叙事装置。'+TAGCHIP.fact+TAGCHIP.verify+TAGCHIP.fiction; },200);
+  if(tier!=="c") Sound.fadePressure(2); // 甲/乙 2s 内淡出；丙保留到片尾（本原型在 resetGame 时归零）
+}
+function resetGame(){ V2=freshV2(); saveV2(); G.tutSeen=false; loadLevel(0); updatePolitics(); setState("title"); refreshContinue(); }
+
+/* ===== 按钮接线 ===== */
+$("btn-start").onclick=()=>{ Sound.unlock(); V2=freshV2(); saveV2(); startStory(1,true); };
+$("btn-continue").onclick=()=>{ Sound.unlock(); startStory(V2.chapter,false); };
+$("btn-go").onclick=()=>{ Sound.unlock(); buildHud(); setState("play");
+  $("note-body").textContent=V2.chapter===1?"见步行步。先拨准这一分，旁的且慢说。":V2.chapter===2?"旧表有差，夹页却与东局同数——记下。":"书成而未颁。天给了数，人未必肯认。";
+  const fold=true; // 默认折叠为竖排「手记」条，不遮星盘右下象限与宿名刻度
+  $("note-card").classList.remove("hidden2"); $("note-card").classList.toggle("fold",fold);
+  $("btn-note-fold").textContent=fold?"展":"收起";
+  if(G.tutActive) toast("按住星环，拖动旋转"); };
+$("btn-note-fold").onclick=()=>{ const n=$("note-card"); n.classList.toggle("fold"); $("btn-note-fold").textContent=n.classList.contains("fold")?"展":"收起"; };
+$("btn-next").onclick=()=>advance();
+$("btn-gaze-skip").onclick=()=>advance();
+$("btn-chapter-next").onclick=()=>{ if(V2.chapter<3) startStory(V2.chapter+1,true); else { $("btn-again").textContent="指认泄露者"; setState("finale"); } };
+$("btn-again").onclick=showAccuse;
+$("btn-ending-again").onclick=resetGame;
+$("btn-title").onclick=()=>{ loadLevel(0); setState("title"); refreshContinue(); };
+$("btn-reset").onclick=()=>{ V2.attempts++; saveV2(); resetRings(); toast("星环已复位"); };
+$("btn-mute").onclick=()=>{ Sound.unlock(); Sound.setMuted(!Sound.muted); V2.settings.muted=Sound.muted; saveV2(); $("btn-mute").textContent=Sound.muted?"静":"音"; };
+$("btn-dossier").onclick=()=>openDossier("all");
+$("fen-box").addEventListener("click",e=>{ const b=e.target.closest("button[data-fen]"); if(!b||G.li!==0) return;
+  V2.fen=+b.dataset.fen; Array.prototype.forEach.call($("fen-box").querySelectorAll("button"),x=>x.classList.toggle("on",x===b));
+  saveV2(); toast("食分标已登记："+(V2.fen===1?"一分（奏折）":"二分（交食记录）")); });
+function refreshContinue(){ const c=$("btn-continue"); let has=false; try{ has=!!localStorage.getItem(V2KEY); }catch(e){}
+  c.classList.toggle("hidden2",!has); c.textContent="继续 · 第"+LEVELS[clamp(V2.chapter,1,3)-1].numeral+"推"; }
+
+// ---------- 渲染 ----------
+function resize(){ const dpr=Math.min(2,window.devicePixelRatio||1); W=window.innerWidth; H=window.innerHeight;
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+  const goalBottom=$("hud").classList.contains("show")?$("goal").getBoundingClientRect().bottom:0;   // 顶部 HUD 实际高度
+  const topPad=Math.max(clamp(H*0.16,70,112),goalBottom+10), botPad=clamp(H*0.1,40,70);
+  G.R=Math.max(70,Math.min(W/2,(H-topPad-botPad)/2)*0.95); G.cx=W/2; G.cy=topPad+(H-topPad-botPad)/2;
+  if(goalBottom) G.cy-=clamp((G.cy-G.R-goalBottom-30)*0.5,0,60);   // 竖屏时盘面上移，减少与目标面板之间的空白
+  G.fs=clamp(G.R*0.05,9,14);
+  const R=G.R; grads.metal={};
+  for(const k in PALETTE){ const g=ctx.createLinearGradient(-R,-R,R,R); const p=PALETTE[k];
+    g.addColorStop(0,p.hi); g.addColorStop(0.5,p.mid); g.addColorStop(1,p.lo); grads.metal[k]=g; }
+  const bg=ctx.createRadialGradient(G.cx,G.cy,0,G.cx,G.cy,Math.max(W,H)*0.7); bg.addColorStop(0,"#171420"); bg.addColorStop(1,BG); grads.bg=bg; }
+window.addEventListener("resize",resize);
+function drawStars(stars,t,alpha,drift,scale){ ctx.fillStyle="#fff";
+  for(const s of stars){ const a=Math.min(1,alpha*s.b*(0.55+0.45*Math.sin(t*s.sp+s.ph))); if(a<=0.01) continue;
+    ctx.globalAlpha=a; const x=(s.x*W+drift)%W, y=s.y*H, r=s.r*scale; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill(); }
+  ctx.globalAlpha=1; }
+const polar=(ang,r)=>({x:G.cx+r*Math.cos((ang-90)*D2R),y:G.cy+r*Math.sin((ang-90)*D2R)});
+function annulus(ro,ri){ ctx.beginPath(); ctx.arc(0,0,ro,0,TAU); ctx.arc(0,0,ri,0,TAU,true); }
+function drawRing(r,t){ const R=G.R,ro=r.r1*R,ri=r.r0*R,rm=(ro+ri)/2,pal=PALETTE[r.d.color],band=ro-ri;
+  const close=r.close==null?0.45:r.close, far=1-close, dragging=r.mode==="drag", selected=G.selected===G.rings.indexOf(r)&&G.state==="play";
+  const alpha=1-0.3*far*(dragging?0.35:1);              // 偏差大 → 环发暗
+  ctx.save(); ctx.translate(G.cx,G.cy); ctx.globalAlpha=alpha;
+  annulus(ro,ri); ctx.fillStyle="rgba(24,20,15,0.9)"; ctx.fill();      // 暗底
+  ctx.lineWidth=1.2; ctx.strokeStyle=grads.metal[r.d.color];           // 金属光边
+  ctx.beginPath(); ctx.arc(0,0,ro,0,TAU); ctx.stroke();
+  ctx.globalAlpha=alpha*0.7; ctx.beginPath(); ctx.arc(0,0,ri,0,TAU); ctx.stroke();
+  if(selected&&!dragging){ ctx.setLineDash([2,5]); ctx.globalAlpha=alpha*0.5; ctx.strokeStyle=pal.mid; ctx.beginPath(); ctx.arc(0,0,ri+2,0,TAU); ctx.stroke(); ctx.setLineDash([]); }
+  if(r.locked){ ctx.globalAlpha=alpha*0.5; ctx.strokeStyle=pal.lo; ctx.setLineDash([6,6]); ctx.beginPath(); ctx.arc(0,0,rm,0,TAU); ctx.stroke(); ctx.setLineDash([]); }
+  // 共鸣光：接近度越高越亮
+  const g=close*close;
+  if(g>0.01){ ctx.globalAlpha=alpha*(0.1+0.5*g); ctx.lineWidth=1+3.5*g; ctx.strokeStyle=pal.glow; ctx.beginPath(); ctx.arc(0,0,rm,0,TAU); ctx.stroke(); }
+  // 刻度
+  const n=r.d.ticks,step=360/n; ctx.strokeStyle=pal.hi; ctx.lineWidth=1;
+  for(let k=0;k<n;k++){ const major=k%r.d.major===0, ang=r.theta+k*step, p1=polar(ang,ro-2), p2=polar(ang,ro-2-(major?0.36:0.16)*band);
+    ctx.globalAlpha=alpha*(major?0.85:0.4); ctx.beginPath(); ctx.moveTo(p1.x-G.cx,p1.y-G.cy); ctx.lineTo(p2.x-G.cx,p2.y-G.cy); ctx.stroke(); }
+  // 标记
+  const fs=G.fs; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.font=`${fs}px ${FONT}`;
+  const tint=clamp01((0.35-close)/0.35);                 // 偏差大 → 标记偏冷色
+  const mcol=mixHex(pal.hi,"#8fa3c7",tint*0.55);
+  for(const m of r.d.markers){ const ang=r.theta+m.angle; let dotR=rm;
+    if(m.kind==="text"){ ctx.globalAlpha=alpha*0.95; ctx.fillStyle=mcol; const p=polar(ang,rm); ctx.fillText(m.label,p.x-G.cx,p.y-G.cy+1); continue; }
+    if(m.stack) dotR=ro-band*0.2; else if(m.kind==="dot") dotR=ro-band*0.2;
+    const p=polar(ang,dotR), x=p.x-G.cx, y=p.y-G.cy;
+    ctx.globalAlpha=alpha;
+    if(m.kind==="sun"){ const gr=ctx.createRadialGradient(x,y,0,x,y,fs*1.1); gr.addColorStop(0,pal.glow); gr.addColorStop(0.45,mcol); gr.addColorStop(1,"rgba(255,215,112,0)");
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(x,y,fs*1.1,0,TAU); ctx.fill();
+      ctx.strokeStyle=mcol; ctx.lineWidth=1; for(let q=0;q<8;q++){ const a=q*45*D2R+t*0.3; ctx.beginPath(); ctx.moveTo(x+Math.cos(a)*fs*0.75,y+Math.sin(a)*fs*0.75); ctx.lineTo(x+Math.cos(a)*fs*1.25,y+Math.sin(a)*fs*1.25); ctx.stroke(); } }
+    else if(m.kind==="moon"){ ctx.fillStyle=mcol; ctx.beginPath(); ctx.arc(x,y,fs*0.5,0,TAU); ctx.fill(); ctx.fillStyle="rgba(24,20,15,0.95)"; ctx.beginPath(); ctx.arc(x+fs*0.22,y-fs*0.08,fs*0.4,0,TAU); ctx.fill(); }
+    else { const gr=ctx.createRadialGradient(x,y,0,x,y,fs*0.8); gr.addColorStop(0,"#fff"); gr.addColorStop(0.35,mcol); gr.addColorStop(1,"rgba(255,255,255,0)"); ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(x,y,fs*0.8,0,TAU); ctx.fill(); }
+    ctx.fillStyle=mcol;
+    if(m.stack){ const chars=m.label.split(""); chars.forEach((ch,i)=>ctx.fillText(ch,x,y-(i+0.9)*fs*1.05)); }
+    else { ctx.fillText(m.label,x,y+fs*1.35); } }
+  ctx.restore(); }
+function drawGhosts(){ // 目标方位微光：在 a 环半径上、以 b 标记当前角度画幽灵点；外圈同步一点微光
+  for(const c of G.cons){ if(c.req&&!hasClue(c.req)) continue;   // v2.0：未读线索不画目标幽灵点
+    const ra=G.rings[c.a],rb=c.b<0?null:G.rings[c.b],pal=PALETTE[ra.d.color];
+    const angB=c.b<0?0:absAngle(rb,c.mb), g=(ra.close||0)**2, a=0.07+0.6*g;
+    ctx.save(); ctx.translate(G.cx,G.cy); const rr=(ra.r0+ra.r1)/2*G.R; ctx.strokeStyle=pal.glow; ctx.lineWidth=1.5; ctx.globalAlpha=a;
+    ctx.beginPath(); ctx.arc(0,-rr,G.fs*0.5,0,TAU); ctx.stroke();
+    ctx.rotate(angB*D2R); ctx.beginPath(); ctx.arc(0,-rr,G.fs*0.5,0,TAU); ctx.stroke();
+    ctx.globalAlpha=a*0.9; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,-G.R*0.955); ctx.lineTo(0,-G.R*0.90); ctx.stroke(); ctx.restore(); } }
+function drawFixed(t){ // 固定外圈刻度 + 顶部准针 + 中心浑象
+  const R=G.R; ctx.save(); ctx.translate(G.cx,G.cy);
+  ctx.strokeStyle="#c3c7d2"; ctx.lineWidth=1;
+  for(let k=0;k<96;k++){ const ang=k*3.75,major=k%8===0; ctx.globalAlpha=major?0.45:0.2; const p1=polar(ang,R*1.0),p2=polar(ang,R*(major?0.945:0.972));
+    ctx.beginPath(); ctx.moveTo(p1.x-G.cx,p1.y-G.cy); ctx.lineTo(p2.x-G.cx,p2.y-G.cy); ctx.stroke(); }
+  // 准针：颜色随整体接近度由冷转暖
+  let avg=0,n=0; for(const r of G.rings) if(r.close!=null){ avg+=r.close; n++; } avg=n?avg/n:0;
+  const col=mixHex(PTR_COLD,PTR_WARM,easeOut(avg)), pulse=allOk()?0.75+0.25*Math.sin(t*6):1;
+  ctx.globalAlpha=pulse; ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(0,-R*1.05); ctx.lineTo(5,-R*0.97); ctx.lineTo(-5,-R*0.97); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha=0.9*pulse; ctx.fillRect(-0.8,-R*0.97,1.6,R*0.07);
+  // 中心浑象：暗球 + 三道交叉环
+  const cr=R*0.27, g=ctx.createRadialGradient(-cr*0.3,-cr*0.3,0,0,0,cr); g.addColorStop(0,"#2a2214"); g.addColorStop(1,"#0d0b08");
+  ctx.globalAlpha=1; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,cr,0,TAU); ctx.fill();
+  ctx.strokeStyle="#d9b45b"; ctx.globalAlpha=0.35; ctx.lineWidth=1;
+  for(const rot of [0,60,120]){ ctx.beginPath(); ctx.ellipse(0,0,cr*0.92,cr*0.3,rot*D2R,0,TAU); ctx.stroke(); }
+  ctx.globalAlpha=0.6; ctx.fillStyle="#f6e3a6"; ctx.beginPath(); ctx.arc(0,0,2,0,TAU); ctx.fill();
+  ctx.restore(); }
+function drawTutorial(t){ // 第一关引导：外环上一枚来回滑动的「手指」+ 弧形轨迹
+  if(!G.tutActive||G.state!=="play") return; const r=G.rings[0],rr=(r.r0+r.r1)/2*G.R,ang=-38+36*Math.sin(t*2.4);
+  ctx.save(); ctx.translate(G.cx,G.cy); ctx.strokeStyle="#fff"; ctx.globalAlpha=0.35; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,rr,(-74-90)*D2R,(-2-90)*D2R); ctx.stroke();
+  ctx.rotate(ang*D2R); const pulse=1+0.12*Math.sin(t*6); ctx.globalAlpha=0.85; ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(0,-rr,9*pulse,0,TAU); ctx.fill();
+  ctx.globalAlpha=0.25; ctx.beginPath(); ctx.arc(0,-rr,16*pulse,0,TAU); ctx.fill(); ctx.restore(); }
+function drawLink(t){ // 成功演出：星连线逐段生长 + 金光自中心扩散
+  const f=G.fx; if(!f) return; const R=G.R,pts=f.pts.map(p=>polar(p.ang,p.rr));
+  if(f.phase==="link"){
+    const glow=Math.sin(Math.PI*clamp01(t/SHOW.linkDur))*0.42; const g=ctx.createRadialGradient(G.cx,G.cy,0,G.cx,G.cy,R*(0.3+1.4*easeOut(clamp01(t/2))));
+    g.addColorStop(0,`rgba(255,225,140,${glow})`); g.addColorStop(0.5,`rgba(255,215,112,${glow*0.35})`); g.addColorStop(1,"rgba(255,215,112,0)");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    if(pts.length>1){ let total=0; const segs=[]; for(let i=0;i<pts.length;i++){ const a=pts[i],b=pts[(i+1)%pts.length],L=Math.hypot(b.x-a.x,b.y-a.y); segs.push(L); total+=L; }
+      let budget=total*easeInOut(clamp01(t/(SHOW.linkDur*0.7))); ctx.save(); ctx.strokeStyle="#ffe9a8"; ctx.lineWidth=2; ctx.shadowColor="#ffd770"; ctx.shadowBlur=12; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+      for(let i=0;i<segs.length&&budget>0;i++){ const a=pts[i],b=pts[(i+1)%pts.length],L=segs[i],k=Math.min(1,budget/L); ctx.lineTo(lerp(a.x,b.x,k),lerp(a.y,b.y,k)); budget-=L; } ctx.stroke(); ctx.restore(); }
+    ctx.fillStyle="#fff"; for(const p of f.pts){ const q=polar(p.ang,p.rr); ctx.beginPath(); ctx.arc(q.x,q.y,p.mark?3.2:1.8,0,TAU); ctx.fill(); } } }
+function render(){ const t=G.time, fade=G.fx&&G.fx.phase==="fade"?clamp01(G.fx.t/SHOW.fadeDur):0,
+  gaze=(G.state==="gaze"||G.state==="finale"||G.state==="story"||G.state==="chapter"||G.state==="accuse"||G.state==="ending"||G.state==="dossier")?1:0,
+  gz=Math.max(fade,gaze);   // 文字卡/静观/结局同用纯星空背景，避免盘面被文字卡压住
+  ctx.fillStyle=grads.bg; ctx.fillRect(0,0,W,H);
+  drawStars(STARS_BG,t,1-0.7*gz,0,1);
+  if(gz>0){ const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,"rgba(120,110,160,0)"); g.addColorStop(0.5,`rgba(150,140,190,${0.09*gz})`); g.addColorStop(1,"rgba(120,110,160,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    drawStars(STARS_GAZE,t,gz*1.5,t*6,1.6); }
+  if(gz<1){ ctx.save(); ctx.globalAlpha=1-gz; const s=1-0.08*gz; ctx.translate(G.cx,G.cy); ctx.scale(s,s); ctx.translate(-G.cx,-G.cy);
+    drawFixed(t); for(let i=G.rings.length-1;i>=0;i--) drawRing(G.rings[i],t); drawGhosts(); drawTutorial(t); ctx.restore();
+    if(G.fx&&G.fx.phase==="link") drawLink(G.fx.t); }
+  if(G.state==="play"&&G.stable>0){ ctx.fillStyle=`rgba(255,230,160,${0.25*clamp01(G.stable/STABLE_NEED)})`; ctx.fillRect(0,0,W,H); } }
+
+// ---------- 主循环 ----------
+let last=performance.now();
+function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; G.time+=dt; update(dt); render(); requestAnimationFrame(loop); }
+loadLevel(0); resize(); updatePolitics(); refreshContinue(); setState("title"); requestAnimationFrame(loop);
+if(new URLSearchParams(location.search).get('debug')==='1'){ // 调试钩子：仅 ?debug=1 暴露
+  window.__tb=G;
+  window.__tbDebug={openIntro,evaluate,
+    v2:()=>V2, audio:()=>Sound, startStory, advanceScene, applyChoice, showChapterEnd, showAccuse, showEnding,
+    addClue, hasClue, computeRating, saveV2, resetGame};
+}
+})();
+</script>
+</body>
+</html>

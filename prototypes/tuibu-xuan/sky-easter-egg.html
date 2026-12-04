@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>推步 · 同一片星空（彩蛋原型）</title>
+<style>
+  :root{
+    --bg:#0a0a0f; --panel:#111018; --line:#242230; --gold:#d9b45b;
+    --silver:#c3c7d2; --dim:#6b6a78; --text:#e8e6e0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:"STKaiti","KaiTi","STSong","SimSun",serif;overflow:hidden}
+  #sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .bar{position:absolute;left:24px;right:24px;top:20px;display:flex;align-items:center;gap:10px;z-index:3}
+  .brand{font-size:12px;letter-spacing:.22em;color:var(--silver);opacity:.75;margin-right:auto}
+  button{font:inherit;background:#16151f;color:var(--silver);border:1px solid var(--line);
+    border-radius:2px;padding:7px 14px;font-size:13px;cursor:pointer;letter-spacing:.08em}
+  button:hover{border-color:#5a5540;color:#f0d890}
+  button.on{color:#0a0a0f;background:var(--gold);border-color:var(--gold)}
+  .meta{position:absolute;left:24px;bottom:22px;z-index:3;font-size:12px;line-height:1.9;color:var(--dim)}
+  .meta b{color:var(--silver);font-weight:400}
+  .count{position:absolute;right:24px;bottom:22px;z-index:3;font-size:12px;color:var(--dim);letter-spacing:.12em}
+  .count i{font-style:normal;color:var(--gold)}
+  #echo{position:absolute;left:0;right:0;top:52%;text-align:center;font-size:18px;letter-spacing:.5em;
+    color:#f0d890;opacity:0;transition:opacity 2.2s;pointer-events:none;z-index:3}
+  #echo.show{opacity:.9}
+  .hint{position:absolute;right:24px;top:62px;z-index:3;text-align:right;font-size:11px;line-height:1.8;color:#4c4a58}
+  @media(max-width:600px){.bar{left:12px;right:12px;top:12px;flex-wrap:wrap}.brand{width:100%}.meta{left:12px;bottom:12px}.count{right:12px;bottom:12px}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="bar">
+  <div class="brand">推步 · 观星台北望 · 39°54′N 116°26′E</div>
+  <button data-scene="第一幕夜">1629</button>
+  <button data-scene="第二幕夜">1631</button>
+  <button data-scene="第三幕夜">1634</button>
+  <button id="btn-now">今夜</button>
+</div>
+<div class="hint">七颗星，一个方向。<br>不必找字。</div>
+<div class="meta">
+  <div><b id="date"></b></div>
+  <div>仰视 · 正北 150° 视场 · 地方平时 21:00</div>
+</div>
+<div class="count">已识 <i id="got">0</i> / 7</div>
+<div id="echo">同一片星空</div>
+<script>
+"use strict";
+/* 星表由 scripts/tuibu_sky.py 生成：IAU-1976 岁差 + 古观象台地平坐标。
+   每项：[中文名, 高度°, 方位°, 星等, 星官] */
+const DATA={
+"第一幕夜":{"date":"1629-06-21 21:00 · 太阳高度 −13.9°","stars":[["北斗一·天枢",46.0,324.76,1.79,"北斗"],["北斗二·天璇",45.67,317.06,2.37,"北斗"],["北斗三·天玑",53.1,312.91,2.44,"北斗"],["北斗四·天权",55.65,319.35,3.31,"北斗"],["北斗五·玉衡",61.05,320.5,1.77,"北斗"],["北斗六·开阳",65.3,322.61,2.23,"北斗"],["北斗七·摇光",71.19,314.02,1.85,"北斗"],["北极星·勾陈一",37.77,2.11,1.98,"北极"],["织女一",50.84,75.02,0.03,"织女"],["河鼓二·牛郎",21.69,97.93,0.77,"牛郎"],["天津四",31.3,56.56,1.25,"天津"],["五车二",-1.12,341.13,0.08,"五车"],["大角",66.96,219.11,-0.05,"大角"],["角宿一",34.55,214.87,0.97,"角宿"],["轩辕十四",18.06,273.04,1.35,"轩辕"],["心宿二·大火",23.53,163.32,1.06,"心宿"],["天狼",-38.31,283.41,-1.46,"天狼"],["昴宿六",-26.91,353.31,2.87,"昴宿"]]},
+"第二幕夜":{"date":"1631-10-25 21:00 · 太阳高度 −44.4°","stars":[["北斗一·天枢",13.84,3.89,1.79,"北斗"],["北斗二·天璇",8.52,4.67,2.37,"北斗"],["北斗三·天玑",5.74,357.21,2.44,"北斗"],["北斗四·天权",9.38,354.49,3.31,"北斗"],["北斗五·玉衡",9.41,348.99,1.77,"北斗"],["北斗六·开阳",9.74,344.58,2.23,"北斗"],["北斗七·摇光",5.96,339.02,1.85,"北斗"],["北极星·勾陈一",42.45,1.14,1.98,"北极"],["织女一",35.47,293.63,0.03,"织女"],["河鼓二·牛郎",31.4,252.65,0.77,"牛郎"],["天津四",59.27,291.42,1.25,"天津"],["五车二",31.04,54.42,0.08,"五车"],["大角",-18.17,319.86,-0.05,"大角"],["角宿一",-50.29,313.74,0.97,"角宿"],["轩辕十四",-32.76,25.01,1.35,"轩辕"],["心宿二·大火",-28.03,260.12,1.06,"心宿"],["天狼",-23.63,90.08,-1.46,"天狼"],["昴宿六",34.94,88.01,2.87,"昴宿"]]},
+"第三幕夜":{"date":"1634-03-29 21:00 · 太阳高度 −29.4°","stars":[["北斗一·天枢",63.9,18.33,1.79,"北斗"],["北斗二·天璇",68.31,25.94,2.37,"北斗"],["北斗三·天玑",63.87,42.17,2.44,"北斗"],["北斗四·天权",59.73,38.23,3.31,"北斗"],["北斗五·玉衡",54.93,42.95,1.77,"北斗"],["北斗六·开阳",50.84,45.45,2.23,"北斗"],["北斗七·摇光",46.92,53.68,1.85,"北斗"],["北极星·勾陈一",37.99,357.6,1.98,"北极"],["织女一",-1.12,34.09,0.03,"织女"],["河鼓二·牛郎",-35.29,35.52,0.77,"牛郎"],["天津四",-5.06,10.53,1.25,"天津"],["五车二",40.27,300.67,0.08,"五车"],["大角",30.04,86.91,-0.05,"大角"],["角宿一",19.85,121.11,0.97,"角宿"],["轩辕十四",63.41,168.48,1.35,"轩辕"],["心宿二·大火",-22.83,103.82,1.06,"心宿"],["天狼",21.15,226.83,-1.46,"天狼"],["昴宿六",14.14,288.22,2.87,"昴宿"]]},
+"参照·今夜":{"date":"2026-12-03 21:00 · 同一地点","stars":[["北斗一·天枢",16.81,19.04,1.79,"北斗"],["北斗二·天璇",12.37,22.16,2.37,"北斗"],["北斗三·天玑",6.64,16.63,2.44,"北斗"],["北斗四·天权",8.75,12.58,3.31,"北斗"],["北斗五·玉衡",6.41,7.63,1.77,"北斗"],["北斗六·开阳",4.84,3.54,2.23,"北斗"],["北斗七·摇光",-0.91,0.15,1.85,"北斗"],["北极星·勾陈一",40.5,0.27,1.98,"北极"],["织女一",12.6,310.56,0.03,"织女"],["河鼓二·牛郎",6.21,276.48,0.77,"牛郎"],["天津四",35.43,302.94,1.25,"天津"],["五车二",51.95,63.03,0.08,"五车"],["大角",-30.69,352.47,-0.05,"大角"],["角宿一",-60.63,11.52,0.97,"角宿"],["轩辕十四",-17.45,57.11,1.35,"轩辕"],["心宿二·大火",-53.54,280.56,1.06,"心宿"],["天狼",1.83,111.79,-1.46,"天狼"],["昴宿六",60.42,113.04,2.87,"昴宿"]]}
+};
+const cv=document.getElementById("sky"),ctx=cv.getContext("2d");
+const FOV=150,D2R=Math.PI/180;
+let scene="第一幕夜",nowMode=false,found=[],echoed=false,W=0,H=0,horizon=0,pickable=[];
+function resize(){
+  const dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  horizon=H*0.86;draw();
+}
+function project(alt,az){
+  let rel=((az+180)%360+360)%360-180;
+  if(Math.abs(rel)>FOV/2||alt<0)return null;
+  return {x:W/2+Math.tan(rel*D2R)/Math.tan(FOV/2*D2R)*(W/2),
+          y:horizon-(alt/90)*(horizon-42)};
+}
+function bgStars(){ // 固定背景暗星，不用随机，保证三次切换构图一致
+  let s=12345;const out=[];
+  const rnd=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};
+  for(let i=0;i<170;i++)out.push({x:rnd(),y:rnd()*0.84,b:0.10+rnd()*0.28,r:0.4+rnd()*0.7});
+  return out;
+}
+const BG=bgStars();
+function draw(){
+  ctx.fillStyle="#0a0a0f";ctx.fillRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,0,0,horizon);
+  g.addColorStop(0,"#0b0d18");g.addColorStop(1,"#141525");ctx.fillStyle=g;ctx.fillRect(0,0,W,horizon);
+  for(const s of BG){ctx.globalAlpha=s.b;ctx.fillStyle="#c8d2ee";ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+  // 城墙剪影：元大都东南角楼 / 观星台所在
+  ctx.fillStyle="#08080c";ctx.fillRect(0,horizon,W,H-horizon);
+  ctx.fillStyle="#12111a";ctx.fillRect(0,horizon-8,W,8);
+  ctx.fillStyle="#1b1924";for(let x=0;x<W;x+=46)ctx.fillRect(x,horizon-16,22,16);
+  ctx.font="11px serif";ctx.fillStyle="#4d4b59";ctx.textAlign="center";
+  ctx.fillText("西",W*0.18,horizon+24);ctx.fillText("北",W/2,horizon+24);ctx.fillText("东",W*0.82,horizon+24);
+  ctx.strokeStyle="#2b2937";ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(W/2,horizon-26);ctx.lineTo(W/2,horizon-12);ctx.stroke();ctx.globalAlpha=1;
+  const key=nowMode?"参照·今夜":scene,stars=DATA[key].stars;
+  pickable=[];
+  // 已找到的北斗：先连线（极淡），再画点
+  if(found.length>1){
+    ctx.strokeStyle="rgba(217,180,91,.28)";ctx.lineWidth=1;ctx.beginPath();
+    let started=false;
+    for(let i=0;i<7;i++){const s=stars[i];const p=project(s[1],s[2]);if(!p)continue;
+      if(!started){ctx.moveTo(p.x,p.y);started=true;}else ctx.lineTo(p.x,p.y);}
+    ctx.stroke();
+  }
+  stars.forEach((s,i)=>{
+    const p=project(s[1],s[2]);if(!p)return;
+    const [name,alt,az,mag,guan]=s;
+    const r=Math.max(1.1,2.5-(mag+1)*0.35);
+    const isB=i<7, got=found.indexOf(i)>=0;
+    let alpha=isB?0.92:0.42+Math.max(0,(2.5-mag))*0.12;
+    ctx.globalAlpha=alpha;
+    if(isB||got){
+      const gr=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,got?14:9);
+      gr.addColorStop(0,got?"rgba(255,225,150,.75)":"rgba(220,225,245,.32)");
+      gr.addColorStop(1,"rgba(200,210,240,0)");ctx.fillStyle=gr;
+      ctx.beginPath();ctx.arc(p.x,p.y,got?14:9,0,7);ctx.fill();
+    }
+    ctx.fillStyle=isB?"#f3ead2":"#dfe4f2";ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();
+    ctx.globalAlpha=1;
+    if(got){ctx.font="12px serif";ctx.fillStyle="rgba(240,216,144,.8)";ctx.textAlign="left";
+      ctx.fillText(name.split("·")[1]||name,p.x+10,p.y-8);}
+    pickable.push({i,x:p.x,y:p.y});
+  });
+  document.getElementById("date").textContent=DATA[key].date;
+  document.getElementById("got").textContent=found.length;
+  document.querySelectorAll("[data-scene]").forEach(b=>b.classList.toggle("on",!nowMode&&b.dataset.scene===scene));
+  document.getElementById("btn-now").classList.toggle("on",nowMode);
+}
+function click(e){
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  for(const p of pickable){
+    if(Math.hypot(x-p.x,y-p.y)<16){
+      if(p.i<7&&found.indexOf(p.i)<0){
+        found.push(p.i);
+        if(found.length===7&&nowMode&&!echoed){echoed=true;document.getElementById("echo").classList.add("show");}
+      }else if(p.i>=7){
+        // 非北斗星只给一次极短高亮，不给文字
+      }
+      draw();return;
+    }
+  }
+}
+cv.addEventListener("click",click);
+document.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>{nowMode=false;scene=b.dataset.scene;draw();});
+document.getElementById("btn-now").onclick=()=>{nowMode=true;draw();};
+addEventListener("resize",resize);resize();
+</script>
+</body>
+</html>

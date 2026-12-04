@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" role="img" aria-labelledby="t d">
+<title id="t">邓玉函 · 历局西士</title>
+<desc id="d">灰蓝剪影线描半身像，西士圆帽与高领长袍，执算表与浑仪小环，非真人肖像。</desc>
+<defs><linearGradient id="robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2033"/><stop offset="1" stop-color="#0d0f18"/></linearGradient></defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M108 122 V146 Q120 156 132 146 V122" fill="#141722"/>
+<path d="M120 140 C98 140 78 148 64 162 C46 180 38 232 34 300 H206 C202 232 194 180 176 162 C162 148 142 140 120 140Z" fill="url(#robe)" stroke="#d9b45b" stroke-opacity=".58" stroke-width="1.5"/>
+<path d="M103 144 L120 168 L137 144" fill="none" stroke="#c8cdd8" stroke-opacity=".68" stroke-width="3"/>
+<path d="M120 172 V278" stroke="#c8cdd8" stroke-opacity=".22" stroke-width="1"/>
+<g fill="#d9b45b" opacity=".6"><circle cx="120" cy="186" r="1.8"/><circle cx="120" cy="202" r="1.8"/><circle cx="120" cy="218" r="1.8"/></g>
+<path d="M120 50 C100 50 87 66 87 90 C87 116 101 134 120 134 C139 134 153 116 153 90 C153 66 140 50 120 50Z" fill="#141722" stroke="#c8cdd8" stroke-opacity=".42" stroke-width="1.2"/>
+<path d="M90 68 Q90 42 120 42 Q150 42 150 68Z" fill="#0c0e16" stroke="#c8cdd8" stroke-opacity=".45"/>
+<path d="M86 68 H154" stroke="#d9b45b" stroke-opacity=".4" stroke-width="1.5"/>
+<path d="M104 92 h10 M126 92 h10 M120 96 l-5 14 h9" fill="none" stroke="#c8cdd8" stroke-opacity=".5" stroke-width="1.3"/>
+<path d="M109 116 Q120 130 131 116" fill="none" stroke="#c8cdd8" stroke-opacity=".36" stroke-width="1.2"/>
+<g transform="rotate(7 114 254)">
+<rect x="86" y="228" width="56" height="54" fill="#171b29" stroke="#d9b45b" stroke-opacity=".75" stroke-width="1.3"/>
+<path d="M95 240 h38 M95 248 h38 M95 256 h38 M95 264 h30" stroke="#c8cdd8" stroke-opacity=".3" stroke-width="1"/>
+</g>
+<ellipse cx="112" cy="262" rx="7" ry="5" fill="#141722" stroke="#c8cdd8" stroke-opacity=".4"/>
+<g fill="none" stroke="#d9b45b" stroke-opacity=".55" stroke-width="1.2">
+<circle cx="176" cy="184" r="18"/><ellipse cx="176" cy="184" rx="18" ry="7"/><ellipse cx="176" cy="184" rx="7" ry="18"/>
+</g>
+<path d="M158 184 H194" stroke="#d9b45b" stroke-opacity=".35" stroke-width="1"/>
+</g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" role="img" aria-labelledby="t d">
+<title id="t">魏文魁 · 满城布衣、东局</title>
+<desc id="d">灰蓝剪影线描半身像，方巾宽袖布衣，手执奏稿卷，非真人肖像。</desc>
+<defs><linearGradient id="robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2033"/><stop offset="1" stop-color="#0d0f18"/></linearGradient></defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M108 122 V146 Q120 156 132 146 V122" fill="#141722"/>
+<path d="M120 140 C92 140 70 148 54 164 C32 184 24 236 22 300 H218 C216 236 208 184 186 164 C170 148 148 140 120 140Z" fill="url(#robe)" stroke="#8a6a2f" stroke-opacity=".75" stroke-width="1.6"/>
+<path d="M100 143 L152 196 M140 143 L88 196" fill="none" stroke="#c8cdd8" stroke-opacity=".48" stroke-width="1.3"/>
+<path d="M64 224 H176" stroke="#8a6a2f" stroke-opacity=".6" stroke-width="4"/>
+<path d="M120 50 C100 50 87 66 87 90 C87 116 101 134 120 134 C139 134 153 116 153 90 C153 66 140 50 120 50Z" fill="#141722" stroke="#c8cdd8" stroke-opacity=".42" stroke-width="1.2"/>
+<path d="M92 58 H148 V78 H92Z" fill="#0c0e16" stroke="#8a6a2f" stroke-opacity=".65"/>
+<path d="M92 58 L100 46 H140 L148 58" fill="#0c0e16" stroke="#8a6a2f" stroke-opacity=".5"/>
+<path d="M92 78 H148" stroke="#d9b45b" stroke-opacity=".3" stroke-width="1"/>
+<path d="M103 89 l11 2 M126 91 l11 -2 M120 96 v8 h6" fill="none" stroke="#c8cdd8" stroke-opacity=".45" stroke-width="1.3"/>
+<path d="M108 116 H132" stroke="#c8cdd8" stroke-opacity=".4" stroke-width="1.2"/>
+<path d="M114 126 Q120 132 126 126" fill="none" stroke="#c8cdd8" stroke-opacity=".3" stroke-width="1"/>
+<g transform="rotate(4 120 242)">
+<rect x="88" y="222" width="64" height="38" fill="#171b29" stroke="#8a6a2f" stroke-width="1.4"/>
+<ellipse cx="88" cy="241" rx="5" ry="19" fill="#1b1c26" stroke="#8a6a2f" stroke-width="1.2"/>
+<ellipse cx="152" cy="241" rx="5" ry="19" fill="#1b1c26" stroke="#8a6a2f" stroke-width="1.2"/>
+<path d="M102 234 h36 M102 242 h36 M102 250 h28" stroke="#c8cdd8" stroke-opacity=".3" stroke-width="1"/>
+</g>
+<ellipse cx="92" cy="252" rx="7" ry="5" fill="#141722" stroke="#c8cdd8" stroke-opacity=".4"/>
+<ellipse cx="148" cy="248" rx="7" ry="5" fill="#141722" stroke="#c8cdd8" stroke-opacity=".4"/>
+</g>
+</svg>

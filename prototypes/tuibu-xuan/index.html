@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
 <title>推步</title>
+<!-- 内联 favicon：避免 GitHub Pages 上浏览器自动请求 /favicon.ico 落 404 红字；
+     xmlns 的冒号与斜杠做百分号编码，使源码里不出现任何协议字面量。 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0f'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23d9b45b' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23f6e3a6'/%3E%3Cpath d='M16 3v5M16 24v5M3 16h5M24 16h5' stroke='%23d9b45b' stroke-width='1.5'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#0a0a0f;--gold:#d9b45b;--gold-hi:#f6e3a6;--ink:#e9e2cf;--dim:#8d867a;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -55,7 +58,34 @@ h2.lv{font-size:clamp(30px,6vw,46px);font-weight:normal;letter-spacing:.2em;colo
 .gaze button{pointer-events:auto;margin-top:26px;opacity:0;transition:opacity .8s;}
 .gaze button.show{opacity:1;}
 .hidden2{display:none!important;}
-#toast{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font-size:clamp(14px,2.2vw,17px);letter-spacing:.25em;color:var(--gold-hi);text-shadow:0 0 12px rgba(0,0,0,.9);opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap;}
+/* 标题页精简：副标题下移为 h1 注解 + 低调描边按钮。作用域限定 #scr-title，不影响其它屏幕与全局 .sub/.desc/.tiny */
+#scr-title .era{font-size:15px;color:var(--silver2);letter-spacing:.3em;margin:10px 0 0;}
+#scr-title .primary,#scr-title #btn-continue{background:rgba(20,18,14,.66);border:1px solid var(--gold);color:var(--gold-hi);box-shadow:none;font-size:16px;padding:11px 30px;letter-spacing:.3em;text-indent:.3em;transition:background .2s,border-color .2s,box-shadow .2s,transform .1s;}
+#scr-title .primary:hover,#scr-title .primary:focus-visible,#scr-title #btn-continue:hover,#scr-title #btn-continue:focus-visible{background:rgba(60,50,30,.8);border-color:var(--gold-hi);box-shadow:0 0 14px rgba(217,180,91,.35);}
+#scr-title .primary:focus-visible,#scr-title #btn-continue:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px;}
+/* ===== 正式内容：冷开场三镜头 + 选项后内心戏（默认生效，不再有开关） ===== */
+#scr-prologue{background:radial-gradient(ellipse at 50% 48%,rgba(8,8,13,.9),rgba(6,6,10,.985) 72%);justify-content:center;padding:0;cursor:pointer;z-index:4;}
+.pro-shot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8vh 12vw;opacity:0;transition:opacity 1.05s;pointer-events:none;}
+.pro-shot.on{opacity:1;}
+.pro-drip{width:7px;height:7px;border-radius:50%;background:rgba(217,180,91,.55);box-shadow:0 0 16px rgba(217,180,91,.55);margin-bottom:30px;animation:proDrip 2.3s ease-in-out infinite;}
+@keyframes proDrip{0%,100%{transform:translateY(0);opacity:.28}50%{transform:translateY(9px);opacity:.95}}
+.pro-era{font-size:13px;letter-spacing:.36em;color:var(--dim);margin-bottom:22px;}
+.pro-line{font-size:clamp(16px,2.6vw,22px);letter-spacing:.14em;line-height:2;color:var(--ink);text-shadow:0 0 14px rgba(0,0,0,.95);}
+.pro-line.second{color:var(--gold-hi);margin-top:8px;}
+.pro-paper{display:flex;flex-direction:column;gap:14px;border:1px solid rgba(217,180,91,.4);background:rgba(10,10,15,.8);padding:26px 34px;font-size:clamp(15px,2.4vw,20px);letter-spacing:.16em;line-height:1.6;color:#cdbf9c;animation:proPaper .9s cubic-bezier(.2,.8,.2,1) both;}
+@keyframes proPaper{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pro-paper b{color:var(--gold-hi);font-weight:normal;}
+.pro-paper .hi{color:var(--gold-hi);}
+.pro-skip{position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));font-size:12px;opacity:.62;}
+.pro-tick{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:11px;color:var(--dim);letter-spacing:.2em;}
+.pro-note{position:absolute;left:20px;top:calc(18px + env(safe-area-inset-top));font-size:11px;color:var(--dim);letter-spacing:.12em;}
+#inner-line{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);max-width:min(88vw,600px);font-size:clamp(14px,2vw,16px);color:#e3d6ef;font-style:italic;letter-spacing:.06em;line-height:1.8;text-align:center;opacity:0;transition:opacity .55s;pointer-events:none;z-index:6;padding:10px 20px;background:radial-gradient(ellipse at center,rgba(8,6,14,.82),rgba(8,6,14,0) 78%);text-shadow:0 0 14px #000;}
+#inner-line.show{opacity:1;}
+#inner-line::before{content:"心里没说的 · ";color:var(--gold-hi);font-style:normal;letter-spacing:.12em;}
+.journal-item{border:1px solid rgba(217,180,91,.3);background:rgba(10,10,15,.7);padding:10px 14px;margin-bottom:10px;text-align:left;}
+.ji-h{font-size:12px;color:var(--gold);letter-spacing:.1em;margin-bottom:5px;}
+.ji-t{font-size:14px;color:#c6b5d6;font-style:italic;line-height:1.7;}
+#toast{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font-size:clamp(14px,2.2vw,17px);letter-spacing:.25em;color:var(--gold-hi);text-shadow:0 0 12px rgba(0,0,0,.9);opacity:0;transition:opacity .5s;pointer-events:none;white-space:normal;max-width:90vw;width:max-content;text-align:center;line-height:1.5;}
 #toast.show{opacity:1;animation:toastPulse 1.6s ease-in-out infinite;}
 @keyframes toastPulse{0%,100%{transform:translateX(-50%) scale(1);}50%{transform:translateX(-50%) scale(1.06);}}
 
@@ -102,10 +132,7 @@ h2.lv{font-size:clamp(30px,6vw,46px);font-weight:normal;letter-spacing:.2em;colo
 .tc-memo{background:rgba(18,17,16,.95);border:1px solid #8a6a2f;box-shadow:inset 0 0 0 1px rgba(240,216,144,.22);width:min(92vw,460px);}
 .tc-page,.tc-record,.tc-secret{background:rgba(16,19,31,.94);border:1px solid rgba(200,205,216,.45);width:min(92vw,400px);}
 .tc-record,.tc-page{border-left:2px solid var(--jade);}
-.chip{display:inline-block;height:24px;line-height:22px;padding:0 8px;font-size:13px;margin:6px 6px 0 0;max-width:60ch;}
-.chip.fact{border:1px solid rgba(212,175,90,.5);background:rgba(212,175,90,.06);color:#d4af5a;}
-.chip.verify{border:1px dashed rgba(200,205,216,.5);background:rgba(200,205,216,.05);color:var(--silver2);}
-.chip.fiction{border:1px solid rgba(154,134,200,.55);background:rgba(154,134,200,.07);color:#9a86c8;}
+.choice-prompt{font-size:14px;color:var(--gold-hi);margin:16px 0 -8px 34px;line-height:1.6;letter-spacing:.04em;}
 .choices{display:flex;flex-direction:column;gap:8px;margin:16px 0 0 34px;}
 .choices button{display:block;text-align:left;border-radius:0;padding:9px 14px;max-width:60ch;line-height:1.55;}
 .choices button .k{color:var(--gold-hi);margin-right:8px;}
@@ -169,8 +196,124 @@ h2.lv{font-size:clamp(30px,6vw,46px);font-weight:normal;letter-spacing:.2em;colo
 .reveal.partial{border-bottom:1px dashed var(--gold-hi);display:inline-block;padding:0 18px 6px;}
 .boundary{font-size:16px;color:#f0e6d0;line-height:1.7;max-width:90vw;margin:18px auto 0;padding:10px 14px;background:rgba(8,8,14,.72);border-radius:6px;}
 .reveal.dim{filter:grayscale(1);opacity:.5;}
+.reveal .line.delay3{animation-delay:.72s;}
+/* ===== 可玩性改造：科普/规则抽屉 · 星盘读数 · 尺素步进 · 线索重述 ===== */
+#btn-help{position:fixed;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:60;font-size:12px;padding:4px 10px;letter-spacing:.06em;}
+#hud .btns{padding-right:48px;}
+#help-panel{position:fixed;right:12px;top:calc(46px + env(safe-area-inset-top));bottom:calc(12px + env(safe-area-inset-bottom));width:min(380px,92vw);z-index:59;display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:rgba(12,12,18,.97);border:1px solid rgba(217,180,91,.5);box-shadow:0 12px 40px rgba(0,0,0,.7);pointer-events:auto;overflow:hidden;}
+#help-panel.hidden2{display:none;}
+.hp-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--gold-hi);letter-spacing:.14em;}
+.hp-head button{font-size:11px;padding:2px 8px;border-radius:0;}
+.hp-tabs{display:flex;gap:5px;flex-wrap:wrap;}
+.hp-tabs button{font-size:11px;padding:3px 8px;border-radius:0;}
+.hp-tabs button.on{border-color:var(--gold);color:var(--gold-hi);background:rgba(90,68,25,.7);}
+#help-body{overflow-y:auto;flex:1;padding-right:4px;font-size:13px;line-height:1.75;color:var(--paper);}
+#help-body h4{font-size:13px;color:var(--gold-hi);font-weight:normal;letter-spacing:.14em;margin:14px 0 4px;border-bottom:1px solid rgba(217,180,91,.28);padding-bottom:3px;}
+#help-body p{margin:4px 0;color:#e0d8c6;}
+#help-body ul{margin:4px 0 8px 18px;}
+#help-body li{margin:3px 0;}
+#help-body .src{font-size:11px;color:var(--silver2);line-height:1.6;margin:6px 0 10px;}
+#help-body .gl-item{padding:5px 0;border-bottom:1px solid rgba(200,205,216,.1);}
+#help-body .gl-item b{color:var(--gold-hi);font-weight:normal;}
+#help-body .gl-item em{font-style:normal;color:var(--silver2);font-size:11px;margin-left:6px;}
+.term{border-bottom:1px dotted rgba(217,180,91,.7);cursor:help;color:var(--gold-hi);pointer-events:auto;}
+.term.just{animation:termJust 1.2s ease-out;}
+@keyframes termJust{0%{background:rgba(246,227,166,.5);}100%{background:transparent;}}
+#btn-help .hp-badge{position:absolute;right:-7px;top:-7px;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:8px;background:var(--gold);color:#15130d;font-size:10px;font-style:normal;padding:0 3px;}
+#btn-help .hp-badge.hidden{display:none;}
+.term-tip{position:fixed;z-index:75;width:max-content;max-width:min(320px,86vw);padding:8px 10px;background:rgba(14,14,20,.98);border:1px solid var(--gold);box-shadow:0 8px 26px rgba(0,0,0,.65);font-size:12px;line-height:1.6;color:#e6dfd0;}
+.term-tip.hidden{display:none;}
+.term-tip b{color:var(--gold-hi);font-weight:normal;font-size:13px;}
+.term-tip .tip-g{color:var(--silver2);font-size:10px;margin-left:6px;}
+.term-tip .tip-d{margin:4px 0 6px;}
+.term-tip button{font-size:10px;padding:2px 7px;border-radius:0;}
+.hp-count{font-size:11px;color:var(--silver2);margin-bottom:6px;}
+/* 史实考据 / 图鉴总览：两页沿用同一抽屉，样式只作用于 #help-body 内部 */
+.hp-intro{font-size:12px;color:#d8cfb8;line-height:1.75;margin:6px 0 10px;padding:8px 10px;border-left:2px solid var(--jade);background:rgba(16,19,31,.7);}
+.src-item{padding:8px 0;border-bottom:1px solid rgba(200,205,216,.14);}
+.src-t{font-size:13px;color:var(--gold-hi);line-height:1.5;}
+.src-meta{font-size:11px;color:var(--silver2);opacity:.85;margin:2px 0 4px;}
+.src-quote{font-size:12px;color:#e0d8c6;line-height:1.7;margin:4px 0;}
+.src-use{font-size:11px;color:var(--jade);line-height:1.6;margin-top:4px;}
+.gl-progress{height:5px;border:1px solid rgba(217,180,91,.35);background:rgba(200,205,216,.1);margin:2px 0 10px;}
+.gl-progress i{display:block;height:100%;background:linear-gradient(90deg,#9a7430,#f6e3a6);}
+.gl-groups{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px;}
+.gl-group{font-size:11px;padding:3px 7px;border:1px solid rgba(217,180,91,.35);color:var(--silver2);}
+.gl-group b{color:var(--gold-hi);font-weight:normal;margin-left:4px;}
+.hp-tip{font-size:11px;color:var(--silver2);margin:4px 0 8px;line-height:1.6;}
+.rule-card{padding:6px 0;border-bottom:1px solid rgba(200,205,216,.12);}
+.rule-card b{color:var(--gold-hi);font-weight:normal;}
+.rule-card p{margin:2px 0 0;color:#e0d8c6;}
+.hp-details{margin-top:10px;border-top:1px solid rgba(217,180,91,.25);padding-top:6px;}
+.hp-details summary{cursor:pointer;font-size:12px;color:var(--gold-hi);list-style:none;}
+.hp-details summary::-webkit-details-marker{display:none;}
+.hp-details summary:before{content:"＋ ";}
+.hp-details[open] summary:before{content:"− ";}
+#coach{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(94px + env(safe-area-inset-bottom));z-index:42;width:min(380px,92vw);padding:9px 12px;background:rgba(14,14,20,.96);border:1px solid rgba(217,180,91,.75);box-shadow:0 8px 24px rgba(0,0,0,.6);font-size:13px;line-height:1.6;color:#e6dfd0;pointer-events:auto;}
+#coach.hidden{display:none;}
+.coach-step{color:var(--gold-hi);letter-spacing:.08em;font-size:13px;}
+.coach-text{margin:2px 0 6px;}
+.coach-acts{display:flex;gap:8px;align-items:center;justify-content:flex-end;}
+.coach-acts button{font-size:12px;padding:3px 10px;border-radius:0;}
+#coach-skip{background:none;border:none;color:var(--silver2);text-decoration:underline;font-size:10px;}
+.coach-hi{outline:2px solid rgba(246,227,166,.9);outline-offset:2px;}
+.choices button small{display:none!important;}
+.hintline{display:none!important;}
+.gerr{font-style:normal;font-size:11px;color:var(--silver2);margin-left:6px;}
+.gerr.near{color:#f0d890;}.gerr.ok{color:var(--jade);}
+.astro{position:absolute;left:50%;bottom:calc(45px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,720px);z-index:11;display:none;pointer-events:auto;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 8px;padding:5px 10px;background:rgba(10,10,16,.9);border:1px solid rgba(217,180,91,.35);}
+.astro.show{display:flex;}
+.astro .ap-ring{font-size:12px;color:var(--gold-hi);white-space:nowrap;}
+.astro .ap-goal{font-size:11px;color:var(--silver2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(44vw,300px);}
+.astro button{font-size:11px;padding:3px 8px;border-radius:0;min-width:34px;}
+.astro .ap-status{font-size:11px;color:var(--jade);white-space:nowrap;}
+.sh-panel.lift{bottom:calc(100px + env(safe-area-inset-bottom));}
+.sh-scale .sh-tick{position:absolute;bottom:-1px;font-size:9px;color:var(--silver2);transform:translateX(-50%);pointer-events:none;}
+.sh-scale .sh-zone{position:absolute;top:0;bottom:0;background:rgba(127,209,185,.1);pointer-events:none;}
+.sh-ctrl{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:3px;align-items:center;}
+.sh-ctrl span{font-size:10px;color:var(--silver2);margin-right:2px;}
+.sh-ctrl button{font-size:10px;padding:1px 6px;border-radius:0;}
+.sh-foot.ok{color:var(--jade);}.sh-foot.bad{color:var(--p);}
+.clue-use{font-size:11px;color:var(--gold-hi);margin-top:4px;line-height:1.6;}
+.clue-meta{font-size:11px;color:var(--silver2);}
+.dossier-hint{font-size:12px;color:#d8cfb8;line-height:1.7;margin:8px 0;background:rgba(16,19,31,.7);padding:8px 10px;border-left:2px solid var(--jade);}
+/* ===== 机制钩子：幕标记 / 候簿三问 / 素板读影 / 仪器教学 / 三关印章 / 定格字幕 ===== */
+.act-label{font-size:clamp(12px,1.8vw,15px);letter-spacing:.34em;text-indent:.34em;color:var(--gold);margin:2px 0 8px;}
+#scr-intro{overflow-y:auto;justify-content:flex-start;padding-top:5vh;}
+.hb-panel{border:1px solid rgba(212,175,90,.35);background:rgba(16,16,22,.88);padding:8px 12px;margin:6px 0 10px;max-width:min(92vw,520px);pointer-events:auto;}
+.hb-title{font-size:13px;color:var(--gold-hi);letter-spacing:.1em;margin-bottom:6px;}
+.hb-slots{display:flex;gap:6px;justify-content:center;}
+.hb-slot{flex:1;min-width:72px;min-height:38px;border:1px dashed rgba(200,205,216,.4);display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--silver2);position:relative;}
+.hb-slot.over{border-color:var(--jade);background:rgba(127,209,185,.08);}
+.hb-slot .hb-k{color:var(--gold);font-size:15px;}
+.hb-slot .hb-v{color:var(--paper);}
+.hb-dot{position:absolute;right:4px;top:2px;color:var(--p);font-size:12px;animation:toastPulse 1.2s ease-in-out infinite;}
+.hb-tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:7px;}
+.hb-tag{font-size:12px;padding:3px 8px;border-radius:0;touch-action:none;}
+.hb-tag.sel{border-color:var(--gold);color:var(--gold-hi);background:rgba(90,68,25,.7);}
+.hb-ghost{position:fixed;z-index:40;pointer-events:none;font-size:12px;color:var(--gold-hi);background:rgba(20,18,14,.9);border:1px solid var(--gold);padding:3px 8px;}
+.hb-review{font-size:12px;padding:3px 12px;margin-top:7px;border-radius:0;}
+.hb-foot{font-size:11px;color:var(--silver2);opacity:.82;margin-top:6px;line-height:1.6;}
+.sh-panel{position:absolute;left:50%;bottom:calc(52px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,560px);pointer-events:auto;z-index:11;border:1px solid rgba(212,175,90,.35);background:rgba(12,12,18,.88);padding:6px 12px 8px;display:none;}
+.sh-panel.show{display:block;}
+.sh-head{display:flex;justify-content:space-between;font-size:12px;color:var(--gold-hi);letter-spacing:.1em;}
+.sh-head span:last-child{color:var(--silver2);}
+.sh-scale{position:relative;height:36px;margin-top:6px;border-top:1px solid rgba(200,205,216,.35);border-bottom:1px solid rgba(200,205,216,.35);background:repeating-linear-gradient(90deg,rgba(200,205,216,.12) 0 1px,transparent 1px 6.67%);}
+.sh-cursor{position:absolute;top:0;width:1px;height:36px;background:var(--gold);touch-action:none;cursor:ew-resize;transform:translateX(-50%);}
+.sh-cursor i{position:absolute;top:-1px;left:4px;font-size:11px;font-style:normal;color:var(--gold-hi);white-space:nowrap;}
+.sh-cursor b{position:absolute;bottom:-1px;left:4px;font-size:11px;font-weight:normal;color:var(--silver2);white-space:nowrap;}
+.sh-foot{font-size:11px;color:var(--silver2);opacity:.85;margin-top:4px;line-height:1.5;}
+.m10-line{font-size:12px;color:var(--silver2);margin:4px 0 8px;line-height:1.6;}
+.stamp-row{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+.stamp{font-size:12px;padding:3px 9px;border:1px solid rgba(200,205,216,.35);color:var(--silver2);border-radius:0;}
+.stamp.ok{border-color:var(--gold);color:var(--gold-hi);}
+.stamp.weak{border-color:var(--p);color:var(--p);}
+.freeze-cap{font-size:15px;letter-spacing:.22em;color:var(--gold-hi);text-align:left;margin-top:10px;padding:7px 12px;border-left:2px solid var(--gold);background:rgba(8,8,14,.6);animation:capHold 1.2s ease-out both;}
+@keyframes capHold{0%{opacity:0;transform:translateX(-14px);}35%{opacity:1;transform:none;}100%{opacity:1;transform:none;}}
+#freeze{display:flex;flex-direction:row;justify-content:flex-start;align-items:flex-end;padding:0 0 16vh 8vw;background:radial-gradient(ellipse at 70% 40%,rgba(120,110,160,.12),rgba(10,10,15,.86) 70%);z-index:30;}
+#freeze .cap{max-width:62%;font-size:clamp(18px,3vw,26px);letter-spacing:.3em;color:var(--gold-hi);border-left:2px solid var(--gold);padding:10px 18px;background:rgba(8,8,14,.6);}
 @media (max-width:720px){
- #politics,#numfloat{width:86vw;top:calc(2px + env(safe-area-inset-top));}
+ #politics,#numfloat{width:74vw;top:calc(2px + env(safe-area-inset-top));}
  #hud .top{padding-top:calc(46px + env(safe-area-inset-top));}
  .pol-track{height:8px;}
  .tcard{padding:14px 16px;}.tcard .body{font-size:15px;margin-left:26px;}
@@ -178,6 +321,19 @@ h2.lv{font-size:clamp(30px,6vw,46px);font-weight:normal;letter-spacing:.2em;colo
  .accuse-wrap{display:flex;flex-direction:column;align-items:center;}
  .frag-list{gap:8px;}.frag{width:92vw;max-width:220px;min-height:110px;}
  .dropzone{width:92vw;max-width:260px;min-height:120px;}
+ #scr-intro{padding-top:2vh;}.act-label{margin-bottom:4px;}
+ .hb-panel{padding:6px 8px;margin:4px 0 8px;}.hb-slot{min-height:32px;font-size:12px;min-width:0;}
+ .hb-tag{font-size:11px;padding:2px 6px;}.hb-foot{font-size:10px;}
+ .sh-panel{bottom:calc(48px + env(safe-area-inset-bottom));padding:4px 8px 6px;}
+ .sh-panel.lift{bottom:calc(98px + env(safe-area-inset-bottom));}
+ .sh-head{font-size:11px;}.sh-cursor i,.sh-cursor b{font-size:10px;}
+ #help-panel{right:6px;top:calc(42px + env(safe-area-inset-top));width:94vw;}
+ .astro{bottom:calc(42px + env(safe-area-inset-bottom));gap:3px 5px;padding:4px 6px;}
+ .astro .ap-goal{max-width:52vw;}
+ #coach{bottom:calc(116px + env(safe-area-inset-bottom));width:92vw;padding:7px 9px;font-size:12px;}
+ .coach-step{font-size:12px;}
+ .stamp{font-size:11px;padding:2px 6px;}
+ #freeze{padding:0 0 12vh 7vw;}.freeze-cap{font-size:13px;letter-spacing:.14em;}
 }
 @media (prefers-reduced-motion:reduce){
  .tcard,.tc-note,.reveal .line,.reveal .jade-line{animation:fadeOnly .2s linear both!important;}
@@ -200,7 +356,40 @@ h2.lv{font-size:clamp(30px,6vw,46px);font-weight:normal;letter-spacing:.2em;colo
     </div>
     <div id="goal"><h2 id="goal-title"></h2><ul id="goal-list"></ul><div id="fen-box" class="hidden2">食分标 <button data-fen="1">一分 · 奏折</button><button data-fen="2">二分 · 交食记录</button></div></div>
   </div>
-  <div class="bottom"><button id="btn-dossier">线索 · 图鉴</button><button id="btn-reset">重置星环</button></div>
+  <div class="bottom"><button id="btn-dossier">本章线索</button><button id="btn-reset">重置星环</button></div>
+  <div id="coach" class="hidden" role="status" aria-live="polite">
+    <div class="coach-step" id="coach-step"></div>
+    <div class="coach-text" id="coach-text"></div>
+    <div class="coach-acts"><button id="coach-skip">跳过教学</button><button id="coach-next">知道了 →</button></div>
+  </div>
+  <div id="astro-strip" class="astro">
+    <span class="ap-ring" id="ap-ring">选中 · —</span>
+    <span class="ap-goal" id="ap-goal">—</span>
+    <button data-turn="-10" title="逆时针 10 度">−10°</button>
+    <button data-turn="-2" title="逆时针 2 度">−2°</button>
+    <button data-turn="2" title="顺时针 2 度">+2°</button>
+    <button data-turn="10" title="顺时针 10 度">+10°</button>
+    <button id="ap-snap" title="吸附到最近 2 度刻度">吸附刻度</button>
+    <span class="ap-status" id="ap-status">—</span>
+  </div>
+  <div id="shadow-panel" class="sh-panel">
+    <div class="sh-head"><span>素板读影 · 三限读数（刻 · 示意）</span><span id="sh-tool">窥筒 + 尺素</span></div>
+    <div class="sh-scale" id="sh-scale">
+      <div class="sh-zone" style="left:14.7%;width:4%"></div>
+      <div class="sh-zone" style="left:38%;width:4%"></div>
+      <div class="sh-zone" style="left:61.3%;width:4%"></div>
+      <div class="sh-tick" style="left:0%">0</div><div class="sh-tick" style="left:20%">3</div><div class="sh-tick" style="left:40%">6</div><div class="sh-tick" style="left:60%">9</div><div class="sh-tick" style="left:80%">12</div><div class="sh-tick" style="left:100%">15</div>
+      <div class="sh-cursor" data-c="0" style="left:16.7%" tabindex="0" aria-label="初亏游标"><i>初亏</i><b>2.5</b></div>
+      <div class="sh-cursor" data-c="1" style="left:40%" tabindex="0" aria-label="食甚游标"><i>食甚</i><b>6.0</b></div>
+      <div class="sh-cursor" data-c="2" style="left:63.3%" tabindex="0" aria-label="复圆游标"><i>复圆</i><b>9.5</b></div>
+    </div>
+    <div class="sh-ctrl" id="sh-ctrl">
+      <span>初亏</span><button data-c="0" data-d="-0.5">−</button><button data-c="0" data-d="0.5">＋</button>
+      <span>食甚</span><button data-c="1" data-d="-0.5">−</button><button data-c="1" data-d="0.5">＋</button>
+      <span>复圆</span><button data-c="2" data-d="-0.5">−</button><button data-c="2" data-d="0.5">＋</button>
+    </div>
+    <div class="sh-foot" id="sh-foot">按初亏 → 食甚 → 复圆顺序拖动三枚游标读分；工具决定标尺清晰度。</div>
+  </div>
 </div>
 <div id="politics">
   <div class="pol-row"><span class="pol-lab">压力 P</span><div class="pol-track" id="trk-p"><div class="pol-fill fill-p" id="fill-p"></div><div class="pol-tick" style="left:70%"><i>70</i></div><div class="pol-tick" style="left:90%"><i>90</i></div></div><span class="pol-val" id="val-p">25</span></div>
@@ -209,6 +398,15 @@ h2.lv{font-size:clamp(30px,6vw,46px);font-weight:normal;letter-spacing:.2em;colo
 <div id="numfloat" aria-live="polite"></div>
 <div id="note-card" class="hidden2"><button id="btn-note-fold">收起</button><div class="nt">手记</div><div class="nb" id="note-body"></div></div>
 <div id="toast"></div>
+<button id="btn-help" title="史实考据 · 词条图鉴 · 玩法（随时查看）">？考据 · 图鉴<i class="hp-badge hidden" id="help-badge"></i></button>
+<aside id="help-panel" class="hidden2" aria-label="史实考据与词条图鉴">
+  <div class="hp-head"><span>考据 · 图鉴 · 玩法</span><button id="btn-help-close">收起</button></div>
+  <div class="hp-tabs" id="hp-tabs">
+    <button data-h="sources" class="on">史实考据</button><button data-h="terms">图鉴总览</button><button data-h="rules">玩法</button><button data-h="scene">本段选项</button>
+  </div>
+  <div id="help-body"></div>
+</aside>
+<div id="term-tip" class="term-tip hidden" role="tooltip"></div>
 
 <!-- v2.0 文字层：文本场景 -->
 <div id="scr-story" class="screen hidden storylayer">
@@ -225,7 +423,7 @@ h2.lv{font-size:clamp(30px,6vw,46px);font-weight:normal;letter-spacing:.2em;colo
 <!-- v2.0 线索背包 / 已读史料图鉴 -->
 <div id="scr-dossier" class="screen hidden">
   <div class="dossier-box">
-    <h3>线索背包 · 已读史料图鉴</h3>
+    <h3 id="dossier-title">本章线索 · 用法</h3>
     <div class="tabs" id="dossier-tabs"></div>
     <div id="dossier-body"></div>
     <div class="story-acts"><button id="btn-dossier-close">合卷</button></div>
@@ -235,7 +433,8 @@ h2.lv{font-size:clamp(30px,6vw,46px);font-weight:normal;letter-spacing:.2em;colo
 <!-- v2.0 终章指认面板 -->
 <div id="scr-accuse" class="screen hidden">
   <div class="accuse-wrap">
-    <div class="accuse-hint">可拖动，也可点选 · 将片段置于「泄露者」栏</div>
+    <div class="stamp-row" id="stamp-row"></div>
+    <div class="accuse-hint">书成未颁，哪一关最该负责？可拖动，也可点选 · 指认哪一关，都改不动史籍记载的结果。本作以此为叙事立场：局外人看是可改的风俗，局中人看是关乎社稷的差事——两种视角同时成立。</div>
     <div id="frag-list" class="frag-list"></div>
     <div id="dropzone" class="dropzone" aria-live="polite">将片段置于此</div>
     <button id="btn-accuse" class="primary hidden2">确认指认</button>
@@ -255,21 +454,63 @@ h2.lv{font-size:clamp(30px,6vw,46px);font-weight:normal;letter-spacing:.2em;colo
 
 <!-- 标题 -->
 <div id="scr-title" class="screen">
-  <div class="era">崇祯二年 · 钦天监</div>
   <h1>推步</h1>
-  <p class="sub">旋动星环 · 推算天象</p>
-  <p class="desc">拖动同心星环，使日月星辰各归其位，<br>完成一次古代天文家的「推步」。</p>
+  <div class="era">崇祯二年 · 钦天监</div>
   <div class="row"><button id="btn-start" class="primary">开始推步</button><button id="btn-continue" class="hidden2">继续</button></div>
-  <p class="tiny">鼠标拖拽 · 触摸滑动 · 键盘 ← → 旋转，1 2 3 选环</p>
 </div>
+
+<!-- 冷开场：三镜头 45 秒（可点任意处 / 空格 / 回车提前跳过） -->
+<div id="scr-prologue" class="screen hidden">
+  <div class="pro-shot" data-k="0">
+    <div class="pro-drip"></div>
+    <div class="pro-era">崇祯二年五月初一 · 钦天监值房</div>
+    <div class="pro-line">你是漏刻科的属官，从九品。</div>
+    <div class="pro-line second">名字写在候簿最后一页。</div>
+  </div>
+  <div class="pro-shot" data-k="1">
+    <div class="pro-paper">
+      <div>奏折抄本：<b>食一分有奇</b></div>
+      <div>监中实见：<b>食二分有奇</b></div>
+    </div>
+  </div>
+  <div class="pro-shot" data-k="2">
+    <div class="pro-era">午门方向，一声钟。漏壶停了。</div>
+    <div class="pro-line">这两个数，只有一个能写进给皇上的奏折。</div>
+    <div class="pro-line second">笔在你手里。</div>
+  </div>
+  <div class="pro-note">主角与对白为本作叙事设定；所据史事见右上「考据 · 图鉴」。</div>
+  <div class="pro-tick">点画面 / 空格 / 回车 跳过</div>
+  <button class="pro-skip" id="btn-pro-skip">略过 ›</button>
+</div>
+
+<!-- 选项后内心戏浮层 -->
+<div id="inner-line"></div>
 
 <!-- 关卡引言 -->
 <div id="scr-intro" class="screen hidden">
+  <div class="act-label" id="in-act"></div>
   <div class="era" id="in-era"></div>
   <h2 class="lv" id="in-title"></h2>
   <p class="goal" id="in-goal"></p>
   <p class="story" id="in-story"></p>
   <p class="note" id="in-note"></p>
+  <div id="houbu-panel" class="hb-panel hidden2">
+    <div class="hb-title">候簿三问 · 拖签填格（交 / 地 / 时）</div>
+    <div class="hb-slots">
+      <div class="hb-slot" data-slot="jiao"><span class="hb-k">交</span><span class="hb-v">—</span></div>
+      <div class="hb-slot" data-slot="di"><span class="hb-k">地</span><span class="hb-v">—</span></div>
+      <div class="hb-slot" data-slot="shi"><span class="hb-k">时</span><span class="hb-v">—</span><span class="hb-dot hidden2">●</span></div>
+    </div>
+    <div class="hb-tags" id="hb-tags">
+      <button class="hb-tag" data-k="jiao" data-v="交·井宿">交·井宿</button>
+      <button class="hb-tag" data-k="di" data-v="地·顺天府">地·顺天府</button>
+      <button class="hb-tag" data-k="shi" data-v="时·抄本一分">时·抄本一分</button>
+      <button class="hb-tag" data-k="shi" data-v="时·实见二分">时·实见二分</button>
+    </div>
+    <button id="hb-review" class="hb-review hidden2">覆核 · 留痕</button>
+    <div class="hb-foot" id="hb-foot">两说并存，且记之。冲突不判错、不扣信任与压力；可跳过，跳过即视为未覆核。</div>
+  </div>
+  <p class="m10-line hidden2" id="m10-line"></p>
   <button id="btn-go" class="primary">开始推步</button>
 </div>
 
@@ -285,11 +526,13 @@ h2.lv{font-size:clamp(30px,6vw,46px);font-weight:normal;letter-spacing:.2em;colo
   <div class="era">终章</div>
   <h2 class="lv">同一片星空</h2>
   <!-- 终章三帧：文案逐字取自 GDD §5.2 终章 1–3（含伏笔 5「汤若望在清朝把历书颁行」的回收） -->
-  <p class="story frame f1">书成十年，崇祯始终没有颁行。崇祯十六年正月日食，西法独验，他终于下了决心——次年，北京城破。</p>
+  <p class="story frame f1">书成十年，崇祯始终没有颁行。崇祯十六年的一次日食后，他终于下了决心（日期两说）——次年，北京城破。</p>
   <p class="story frame f2">1644 年，汤若望把这部历书献给清廷，改名《西洋新法历书》，次年颁行，称《时宪历》。</p>
   <p class="story frame f3">今天建国门的古观象台，建于明正统七年。台上的仪器换了几轮，推步的人一直没停。</p>
-  <button id="btn-again" class="primary" style="margin-top:26px">再推一次</button>
+  <button id="btn-again" class="primary" style="margin-top:26px">终章指认</button>
 </div>
+<!-- 三幕定格（调试钩子 tb2-F1/F2/F3 可截图；正常流程不弹新页面） -->
+<div id="freeze" class="screen hidden"><div class="cap" id="freeze-cap"></div></div>
 </div>
 
 <script>
@@ -318,6 +561,17 @@ const PALETTE={
   copper:{hi:"#f0c39a",mid:"#c98b5a",lo:"#6e4326",glow:"#ffb27a"},
 };
 const PTR_WARM="#ffd27a", PTR_COLD="#7f93b8";
+const DEBUG=new URLSearchParams(location.search).get('debug')==='1';
+// G1 降档开关："ghost"=幽灵手+刻度高亮；改为 "line"=面板一行提示（出错时可一键降档）
+const G1_TEACH="ghost";
+const ACT_LABELS=["开局不是胜利","影子落在尺素上","书成而未颁"];
+const FREEZE_CAP=["F1 · 开局不是胜利","F2 · 影子落在尺素上","F3 · 书成而未颁"];
+const M10_STEPS=[
+ {tool:"1629 · 圭表 / 立成表（无窥筒尺素）",steps:["立表","读影长","对格","记数"],say:"天不说话，数替它说。",sp:"徐光启"},
+ {tool:"1631-10-25 · 窥筒 + 尺素",steps:["对准","承影","读分","记三游标"],say:"格错了盘上就偏。",sp:"罗雅谷"},
+ {tool:"1632–1634 · 八线表 / 比例规 / 筹算",steps:["查行","对齐","取数","填四格"],say:"我来接邓先生的算。",sp:"汤若望"}
+];
+const SH_FAIL="格错了盘上就偏，天不从人，非你之过。本作以此为叙事立场：历法本为农时，读影是技术动作，不给国运签字。";
 
 // ---------- 数据区 ----------
 const XIU="角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸";
@@ -340,7 +594,7 @@ const RING_DEFS={
 const LEVELS=[
  { numeral:"一", title:"五月初一", goal:"日月合朔 · 日躔井宿",
    era:"崇祯二年五月初一 · 西历一六二九年六月二十一日 · 日食",
-   story:"崇祯二年五月初一，日食。徐光启用西法预推「见食二分有奇」，大统、回回二历皆疏。",
+   story:"崇祯二年五月初一日食。钦天监以《大统》《回回》二历推之皆不验；礼部侍郎徐光启以西法预推顺天府「见食二分有奇」而验。",
    note:"拖动星环：使井宿对准顶部准针，日与月同归于井宿。越接近，环光越亮。",
    tol:7, snap:2, hintWindow:50, tutorial:true,
    rings:[{def:"ri",start:215},{def:"xiu",start:60},{def:"yue",start:140}],
@@ -350,8 +604,8 @@ const LEVELS=[
      {a:2,ma:0,b:0,mb:0,text:"日月合朔",requiresClue:"c1_zouzhe"}],
    gaze:"崇祯切责钦天监。九月，礼部开局修历——<br>这就是后来的《崇祯历书》。" },
  { numeral:"二", title:"十月朔", goal:"读表定朔 · 推日食",
-   era:"崇祯四年十月初一 · 西历一六三一年 · 日食（公历日待考）",
-   story:"1631 年，徐光启和历局官生第一次用望远镜看日食。他写道：「若不用此法，止凭目力，则炫跃不真。」",
+   era:"崇祯四年十月初一日 · 西历一六三一年十月二十五日 · 日食（望远镜首测）",
+   story:"1631 年 10 月 25 日，徐光启与历局官生于密室置窥筒，取光影映于尺素，为中国天文机构首次明确记载的望远镜测日食。徐光启后来总结：「若不用此法，止凭目力，则眩耀不真。」",
    note:"日环、交点环解锁：按日躔表把日转到尾宿，按交终表把正交摆到尾宿，再合朔入限。宿环固定，宿度为示意。",
    tol:6, snap:2, hintWindow:45,
    rings:[{def:"xiu",start:295.714,r0:0.78,r1:0.94,locked:true},   // 尾宿初始即在准针
@@ -366,9 +620,9 @@ const LEVELS=[
      {a:2,ma:0,b:1,mb:0,text:"日月合朔",requiresClue:"c2_jiaozhong"},
      {a:2,ma:0,b:3,mb:0,text:"月入食限"}],
    gaze:"历局在暗室里立一块素板，画好圆界，让日光投在上面读分秒——<br>这是三百多年前的小孔成像。" },
- { numeral:"三", title:"望", goal:"日月相冲 · 推月食",
-   era:"崇祯七年二月十五 · 西历一六三四年 · 月食（公历日待考）",
-   story:"崇祯七年二月十五，月食。此时徐光启已卒，李天经接任；满城布衣魏文魁另立东局，与新法各算各的。",
+ { numeral:"三", title:"望", goal:"日月相冲 · 推交食",
+   era:"崇祯七年（一六三四）交食 · 二月月食与三月日食两说并存",
+   story:"崇祯七年正月，满城布衣魏文魁上言「历官所推交食节气皆非是」。三月日食，四家并测：《大统历》三限颇合，新法食分失验，魏氏所推亦有出入——互有胜负。会商不成，另立东局；言历者四家，纷若聚讼。此时徐光启已卒，李天经接任。",
    note:"宿环为从轮，不可手转：日环逆转之，月环顺携之。使日躔昴宿，月与日相冲（望）。宿度为示意。",
    tol:5, snap:2, hintWindow:45,
    // 宿环初值 231.429 由解 (日=0, 月=180 => 昴=0) 反推：θS* = -17*12.857 = 141.429；θS0 = θS* + 0 - 150 - 180 + 60
@@ -378,131 +632,303 @@ const LEVELS=[
    constraints:[
      {a:1,ma:XI("昴"),b:-1,text:"昴宿当子午"},
      {a:0,ma:0,b:1,mb:XI("昴"),text:"日躔昴宿"},
-     {a:2,ma:0,b:0,mb:1,text:"日月相冲",requiresClue:"c3_dongju"},
+     {a:2,ma:0,b:0,mb:1,text:"日月相冲",requiresClue:"c3_weii"},
      {a:2,ma:0,b:1,mb:XI("房"),text:"月入房宿",requiresClue:"c3_catalog"}],
-   gaze:"《崇祯历书》成，四十六种一百三十七卷。<br>它参考第谷的宇宙体系，比哥白尼保守，却比《大统历》准得多。" },
+   gaze:"《崇祯历书》成，四十六种一百三十七卷，书成而未颁。<br>其推算本第谷之体系，比哥白尼保守，却比《大统历》为密——算得准，也未必颁得出去。" },
 ];
 
 /* ===== v2.0 数据区：线索 / 场景 / 立场 / 阈值（原星盘数据不动） ===== */
-const TAGCHIP={fact:'<span class="chip fact">◇ 史实</span>',verify:'<span class="chip verify">? 需核实</span>',fiction:'<span class="chip fiction">※ 虚构</span>'};
 const CLUES={
- c1_zouzhe:{type:"memo",name:"奏折残叶",source:"徐光启奏折抄本 · 崇祯二年",tag:"verify",
-   text:'「顺天府见食<span class="num">一</span>分有奇，不及五刻……」<span class="trace">⌁</span><br>纸边另有一行小字：满城魏文魁。',
+ c1_zouzhe:{type:"memo",name:"奏折残叶",source:"徐光启奏折抄本 · 崇祯二年",
+   text:'「顺天府见食<span class="num">一</span>分有奇，不及五刻……」<span class="trace">⌁</span><br>纸边校记：此数据奏折抄本，与交食实见记录并陈。',
    hint:"奏折上的食分，未必是天看见的食分。可与交食记录对读。"},
- c1_gazette:{type:"gazette",name:"邸报抄录",source:"邸报 · 崇祯二年五月",tag:"verify",
+ c1_gazette:{type:"gazette",name:"邸报抄录",source:"邸报 · 崇祯二年五月",
    text:'「大统所报食分，与历局草稿相合；<span class="num">三</span>刻之差，诏令切责。」<span class="trace">⌁</span>',
    hint:"刻数报错的那一条，与食分异常未必是同一处。有校记，不等于就是答案。"},
- c1_record:{type:"record",name:"交食记录",source:"钦天监交食记录 · 顺天府",tag:"fact",
+ c1_record:{type:"record",name:"交食记录",source:"钦天监交食记录 · 顺天府",
    text:'「顺天府实见食<span class="num">二</span>分有奇，不及五刻。」',
    hint:"实见之数，才是验天的准绳。"},
- c2_jiaozhong:{type:"page",name:"《交终表》",source:"历局交终表抄页 · 崇祯四年",tag:"verify",
+ c1_ledger:{type:"record",name:"候簿三格",source:"钦天监候簿 · 崇祯二年",
+   text:'候簿三格：交（交点宿次）、地（见食府司）、时（初亏/食甚在何刻）。<br>抄本作<span class="num">一</span>分、实见作<span class="num">二</span>分，两签并置，旁留红点。<span class="trace">⌁</span>',
+   hint:"两说并存，且记之。冲突不判错、不扣信任与压力——本作以此为叙事立场：一份可改的风俗，与一份不可错的差事，同时成立。"},
+ c2_jiaozhong:{type:"page",name:"《交终表》",source:"历局交终表抄页 · 崇祯四年",
    text:'「正交入<span class="num">尾</span>宿，中交入<span class="num">觜</span>宿。」宿度为示意，待考。',
    hint:"正交所入之宿，决定交点环的正交标记对着哪一宿。"},
- c2_translation:{type:"page",name:"西洋译书夹页",source:"《几何原本》1607 已译 · 案头书夹页",tag:"verify",
-   text:'夹页抄录：正交入<span class="num">尾</span>宿。<span class="trace">⌁</span>此读数与东局后来所报相同。',
-   hint:"夹页抄数与后来的奏报相同，抄的人未必在东局。"},
- c2_secret:{type:"secret",name:"密信残片",source:"无署名残片 · 崇祯四年",tag:"fiction",
-   text:'「……草稿已出，勿令监中知。」——笔迹属监中。',
-   hint:"笔迹属监中，这行字本身便是线索。"},
- c2_log:{type:"note",name:"望远镜札记",source:"历局观测札记 · 崇祯四年",tag:"fact",
-   text:'「若不用此法，止凭目力，则炫跃不真。」',
+ c2_translation:{type:"page",name:"西洋译书夹页",source:"译书案头夹页 · 崇祯四年",
+   text:'夹页抄录：正交入<span class="num">尾</span>宿。<span class="trace">⌁</span><br>译书页边记者，为查表验算之凭据。',
+   hint:"夹页读数是查表的凭据，不是谁先谁后的证据。"},
+ c2_scope:{type:"page",name:"窥筒尺素图谱",source:"历局仪器档 · 崇祯四年十月初一日",
+   text:'密室斜开一隙，置窥筒，取光影映于尺素之上，初亏至复圆，分数真确。<br>止凭目力或水盆照映，则<span class="num">眩耀</span>不定。',
+   hint:"1631-10-25 首测后方解锁：对准、承影、读分、记三枚游标。"},
+ c2_log:{type:"note",name:"望远镜札记",source:"历局观测札记 · 崇祯四年",
+   text:'「若不用此法，止凭目力，则眩耀不真。」',
    hint:"把日像投在素板上，才读得出分秒。"},
- c3_weii:{type:"memo",name:"魏文魁《历测》摘",source:"东局《历测》摘录 · 崇祯七年",tag:"fact",
-   text:'「五星凌犯、会合、行度皆非是。」——他与子孙在满城实测过月食。',
+ c3_weii:{type:"memo",name:"魏文魁《历测》摘",source:"东局《历测》摘录 · 崇祯七年",
+   text:'「历官所推交食节气皆非是。」——满城布衣·魏文魁上言，著《历元》《历测》。',
    hint:"对手也算得认真。先把自己的数推准。"},
- c3_dongju:{type:"gazette",name:"东局提前预报",source:"东局抄报 · 崇祯七年二月",tag:"fiction",
-   text:'东局于历局上奏前<span class="num">一</span>日，报「食既」。<span class="trace">⌁</span>',
-   hint:"同一个判断，先出现在谁手里？"},
- c3_secret_full:{type:"secret",name:"密信完整页",source:"无署名密信 · 崇祯七年",tag:"fiction",
-   text:'「若新法稍疏，争端可久。」——两头下注，非为卖国。',
-   hint:"动机未必是敌意，也许只是给自己留一条退路。"},
- c3_catalog:{type:"page",name:"《崇祯历书》目录",source:"历局进呈目录 · 崇祯七年",tag:"fact",
+ c3_catalog:{type:"page",name:"《崇祯历书》目录",source:"历局进呈目录 · 崇祯七年",
    text:'四十六种，一百三十七卷。书成，而未颁。',
-   hint:"书成未颁是史实；线索指向的那个人，是虚构。"},
- c_extra_secret:{type:"secret",name:"追加密信",source:"皇帝问新法后转抄 · 崇祯七年",tag:"fiction",
-   text:'「上问新法，监中先惧。」——有人提前知道了奏对内容。',
-   hint:"信任足够高时，朝堂才会把这条线索递到你手上。"}
+   hint:"书成未颁，两说并存，且记之。"}
 };
 const ST={
  直陈:{k:"直陈",t:8,p:12,flag:"直臣",sub:"信任 +8 / 压力 +12 · 解锁「直臣」"},
  隐忍:{k:"隐忍",t:2,p:-8,flag:"见步行步",sub:"信任 +2 / 压力 −8 · 丢失一条即时线索"},
- 借力:{k:"借力",t:6,p:2,flag:"借力",sub:"信任 +6 / 压力 +2 · 需持有至少一条线索，暗线权重 +1"}
+ 借力:{k:"借力",t:6,p:2,flag:"借力",sub:"信任 +6 / 压力 +2 · 当前版本无额外条件"}
 };
 const copt=(stance,text,extra)=>Object.assign({},ST[stance],{text:text},extra||{});
 const SCENES=[
  [ // 第一章 · 1629 日食
-  {id:"c1s1",type:"dialog",sp:"徐光启",body:"（咳了两声，指着架上那具还没调好的望远镜）「你且把盘拨准。天不说话，数替它说。」",foot:"业师只教你推算，不替你上奏。"},
-  {id:"c1s2",type:"memo",sp:"奏折",body:CLUES.c1_zouzhe.text,clues:["c1_zouzhe"],tag:"verify",src:CLUES.c1_zouzhe.source,
+  {id:"c1s1",type:"dialog",sp:"徐光启",body:"（咳了两声，指着架上那具尚未用于实测的窥筒）「你且把盘拨准。天不说话，数替它说。」",foot:"业师只教你推算，不替你上奏。"},
+  {id:"c1s2",type:"memo",sp:"奏折",body:CLUES.c1_zouzhe.text,clues:["c1_zouzhe"],src:CLUES.c1_zouzhe.source,
    choice:{prompt:"奏折边上的数字似乎不对。你怎么说？",opts:[
      copt("直陈","「据新法，当食二分——臣不敢改。」"),
      copt("隐忍","「监中旧例未可骤更，容后再测。」",{lose:"c1_gazette"}),
      copt("借力","「徐先生有言：欲议修历，必重测验。请以其法验之。」")]}},
-  {id:"c1s3",type:"gazette",sp:"邸报",body:CLUES.c1_gazette.text,clues:["c1_gazette"],tag:"verify",src:CLUES.c1_gazette.source,
+  {id:"c1s3",type:"gazette",sp:"邸报",body:CLUES.c1_gazette.text,clues:["c1_gazette"],src:CLUES.c1_gazette.source,
    choice:{prompt:"监官问你为何不与大统历同报。",opts:[
      copt("直陈","「各家所报，臣不敢苟同。」"),
      copt("隐忍","「大统行用二百余年，自有旧例。」",{lose:"c1_record"}),
      copt("借力","「请许我等以实测相校，再定是非。」")]}},
-  {id:"c1s4",type:"record",sp:"交食记录",body:CLUES.c1_record.text,clues:["c1_record"],tag:"fact",src:CLUES.c1_record.source,
+  {id:"c1s4",type:"record",sp:"交食记录",body:CLUES.c1_record.text+"<br><br>"+CLUES.c1_ledger.text,clues:["c1_record","c1_ledger"],src:CLUES.c1_record.source,
    choice:{prompt:"验天之后，如何具奏？",opts:[
      copt("直陈","「光启法验，余皆疏——据实奏上。」"),
      copt("隐忍","「天象既验，措辞不妨从缓。」"),
      copt("借力","「请以其法验之，再付朝议。」")]}}
  ],
  [ // 第二章 · 1631 日食
-  {id:"c2s1",type:"dialog",sp:"汤若望",body:"「邓先生的位子空着。我来接邓先生的算。」——你把去年那具望远镜推到窗前。"},
-  {id:"c2s2",type:"page",sp:"交终表",body:CLUES.c2_jiaozhong.text,clues:["c2_jiaozhong"],tag:"verify",src:CLUES.c2_jiaozhong.source,
+  {id:"c2s1",type:"dialog",sp:"汤若望",body:"「邓先生的位子空着。我来接邓先生的算。」——你把去年那具窥筒推到窗前。"},
+  {id:"c2s2",type:"page",sp:"交终表",body:CLUES.c2_jiaozhong.text,clues:["c2_jiaozhong"],src:CLUES.c2_jiaozhong.source,
    choice:{prompt:"旧表偏差历历可见。读表结果信不信？",opts:[
      copt("直陈","「表虽旧，交点可据，臣照此推。」"),
      copt("隐忍","「表恐有讹，且依旧例。」",{lose:"c2_translation"}),
      copt("借力","「以交终读数立限，再以望远镜验之。」")]}},
-  {id:"c2s3",type:"secret",sp:"译书夹页",body:CLUES.c2_translation.text+"<br><br>"+CLUES.c2_secret.text,clues:["c2_translation","c2_secret"],tag:"verify",src:"案头译书 + 无署名残片",
-   choice:{prompt:"这封残片要不要交上去？",opts:[
-     copt("直陈","「笔迹属监中，请即刻査究。」"),
-     copt("隐忍","「残片无署名，留中不发。」",{lose:"c2_secret"}),
-     copt("借力","「夹页读数与东局所报相同，请两造对质。」")]}},
-  {id:"c2s4",type:"note",sp:"手记",body:CLUES.c2_log.text,clues:["c2_log"],tag:"fact",src:CLUES.c2_log.source,
+  {id:"c2s3",type:"page",sp:"译书夹页",body:CLUES.c2_translation.text+"<br><br>"+CLUES.c2_scope.text,clues:["c2_translation","c2_scope"],src:"案头译书夹页 + 历局仪器档",
+   choice:{prompt:"夹页读数与窥筒图谱都摊在案上。怎么用？",opts:[
+     copt("直陈","「夹页读数与表合，照此入算。」"),
+     copt("隐忍","「夹页只作参考，仍依旧表。」"),
+     copt("借力","「以窥筒尺素验之，读分再定。」")]}},
+  {id:"c2s4",type:"note",sp:"手记",body:CLUES.c2_log.text,clues:["c2_log"],src:CLUES.c2_log.source,
    choice:{prompt:"暗室素板实测，具名与否？",opts:[
      copt("直陈","「臣亲测，愿具名。」"),
      copt("隐忍","「测量乃监中公事，不必署名。」"),
      copt("借力","「请徐先生旧法与西士同测，臣执笔。」")]}}
  ],
- [ // 第三章 · 1634 月食
-  {id:"c3s1",type:"dialog",sp:"李天经",body:"「徐先生去年走了。你推的月食——再测。」汤若望在旁点头。"},
-  {id:"c3s2",type:"memo",sp:"魏文魁",body:CLUES.c3_weii.text,clues:["c3_weii"],tag:"fact",src:CLUES.c3_weii.source,
+ [ // 第三章 · 1634 交食（收束幕：文本卡 + 终章指认）
+  {id:"c3s1",type:"dialog",sp:"李天经",body:"「徐先生去年走了。你推的交食——再测。」汤若望在旁点头。"},
+  {id:"c3s2",type:"memo",sp:"魏文魁",body:CLUES.c3_weii.text,clues:["c3_weii"],src:CLUES.c3_weii.source,
    choice:{prompt:"东局魏文魁指摘新法。你的态度？",opts:[
-     copt("直陈","「他算得认真，但数有差。」"),
+     copt("直陈","「他据经义立说，臣据实测立说。」"),
      copt("隐忍","「两家各算各的，不必争。」"),
      copt("借力","「请两局同测，以天为断。」")]}},
-  {id:"c3s3",type:"gazette",sp:"东局抄报",body:CLUES.c3_dongju.text+"<br><br>"+CLUES.c3_secret_full.text,clues:["c3_dongju","c3_secret_full"],tag:"fiction",src:"东局抄报 + 无署名密信",
-   choice:{prompt:"密信完整页要不要上交？",opts:[
-     copt("直陈","「此人两头下注，请付有司。」"),
-     copt("隐忍","「书将成，此时兴狱无益。」",{lose:"c3_secret_full"}),
-     copt("借力","「以提前一日之报为证，请李大人裁断。」")]}},
-  {id:"c3s4",type:"page",sp:"历书目录",body:CLUES.c3_catalog.text,clues:["c3_catalog"],tag:"fact",src:CLUES.c3_catalog.source,
-   choice:{prompt:"东局报「不食」，你算出「食既」。如何坚持？",opts:[
-     copt("直陈","「食既，臣敢以身任之。」",{correct:true}),
-     copt("隐忍","「天象或有参差，且从缓奏。」"),
-     copt("借力","「影半径与望时刻俱在，请验。」",{correct:true})]}},
-  {id:"c3s5",type:"dialog",sp:"汤若望",body:"「书成之后，你打算拿这封密信怎么办？」——你想起业师那句话：见步行步。",
-   choice:{prompt:"历书成后，如何处置暗线？",opts:[
-     copt("直陈","「把三处疑点一并奏上。」"),
+  {id:"c3s3",type:"gazette",sp:"邸报",src:"据《明史》卷31·历志一；沿用既有来源",
+   body:"崇祯七年三月日食，四家并测：《大统历》于初亏、食甚、复圆三限颇为合；新法食分失验；魏氏所推亦有出入。<br>上令「会同悉心讲究，务求画一」——会商不成，乃命魏文魁别立一局。二月月食与三月日食两说并存。",
+   choice:{prompt:"四家互有胜负，邸报要你定一句措辞。",opts:[
+     copt("直陈","「据实并奏：四家各有短长，未可画一。」"),
+     copt("隐忍","「天象或有参差，措辞从缓。」"),
+     copt("借力","「请并抄两局预报，付礼部覆核。」")]}},
+  {id:"c3s4",type:"page",sp:"历书目录",body:CLUES.c3_catalog.text,clues:["c3_catalog"],src:CLUES.c3_catalog.source,
+   choice:{prompt:"书成而未颁。这一关，怎么记？",opts:[
+     copt("直陈","「四家互有胜负，两说并存，臣据实并奏。」"),
+     copt("隐忍","「书已成，措辞不妨从缓。」"),
+     copt("借力","「影与时刻俱在，请两局同测、以天为断。」",{correct:true})]}},
+  {id:"c3s5",type:"dialog",sp:"汤若望",body:"「书成之后，你打算把这册候簿怎么办？」——你想起业师那句话：见步行步。",
+   choice:{prompt:"历书成后，这册候簿如何处置？",opts:[
+     copt("直陈","「把三处关隘一并奏上。」"),
      copt("隐忍","「藏之于箧，留待后人。」"),
      copt("借力","「请李大人留存底册，以备考订。」")]}}
  ]
 ];
 const FRAG_INFO=[
- {no:"①",name:"草稿外泄",desc:"历局草稿的食分，与正式奏折不同。"},
- {no:"②",name:"同一读数",desc:"译书夹页的交终读数，与东局所报相同。"},
- {no:"③",name:"提前一天",desc:"东局在历局上奏前一天，报出相同判断。"}
+ {no:"A",name:"候簿自洽",desc:"交、地、时三格是否齐全，抄本与实见两说是否覆核留痕。"},
+ {no:"B",name:"验天",desc:"素板读影与遣官回奏，能否支撑所报的分数与时刻。"},
+ {no:"C",name:"朝堂措辞",desc:"互有胜负之下，以何立场具奏，能否画一。"}
 ];
 const GAZE_ECHO=[
  "我们抬头看的，与四百年后的人，原是同一片星空。",
  "同一片星空下，有人用铜管，有人用玻璃——星子不语。",
- "同一片星空。影子落在你脚下，推步却未停。"
+ "同一片星空。局外人看是风俗，局内人看是社稷；影子落在你脚下，推步却未停。"
 ];
+// 主角内心戏：key = 场景id|选项 index。默认显示，写入私册，不改 P/T。
+// 属本作叙事设定，只在私册/浮层出现，不进正文考据层。
+const INNER={
+ "c1s2|0":"徐先生说「不敢」时看的是纸，不是人。我学不像。",
+ "c1s2|1":"「旧例」两个字最省事。省事的话，总要拿别人的名字去填。",
+ "c1s2|2":"把先生抬出来，是借力，也是把自己摘出去。",
+ "c1s3|0":"监官没抬头。他不是不服，是怕再错一次。",
+ "c1s3|1":"两百年的旧例，轮到我替它说话了。",
+ "c1s4|0":"「余」字里也包括监官。他今晚大概睡不着。",
+ "c1s4|2":"付朝议，就是把这张纸交给一群没见过素板的人。",
+ "c2s4|0":"具名容易。难的是明天邸报上只写「历官」，不写我。",
+ "c2s4|1":"不署名，错也就不会落在我头上了。",
+ "c3s2|2":"魏文魁也算得认真。认真的人对上认真的人，谁输都不好受。",
+ "c3s4|2":"两家都写上，谁也不会因此改口。可若不写，连「曾经并陈」都没了。",
+ "c3s5|1":"先生说见步行步。走到这一步，步子已经不在我脚下了。"
+};
 const RATING_PT={"密合":[-5,15],"近":[-2,8],"疏":[10,-5],"不验":[15,-10]};
 const RATING_STAR={"密合":3,"近":2,"疏":1,"不验":0};
 const CHAPTER_PT=[[10,20],[5,12],[15,0]];
+
+/* ===== 可玩性改造数据：名词 / 依据 / 线索用途 / 章末对照 ===== */
+const CLUE_USE={
+ c1_zouzhe:{use:"给出抄本食分「一分有奇」，与实见二分对读；解锁第一关「日躔井宿」「日月合朔」。",why:"抄本上的数未必是天看见的数；本关要你决定采信哪一份。"},
+ c1_gazette:{use:"章末指认片段 A「候簿自洽」的凭据；评级非「疏」时才会入囊。",why:"在邸报一节若选「隐忍」，此条不入袋，片段 A 会缺。"},
+ c1_record:{use:"食分标「二分」的依据；与抄本一分对照。",why:"实见读数是第一关验天的准绳。"},
+ c1_ledger:{use:"第一幕候簿三问的操作说明；两说并存且未覆核时，评级封顶为「疏」。",why:"交、地、时三格缺一不可；冲突不判错，只要求留痕。"},
+ c2_jiaozhong:{use:"给出交点环目标：正交入尾宿、中交入觜宿；解锁第二关三项目标。",why:"交终表是摆环位置的直接依据，不是背景文字。"},
+ c2_translation:{use:"查表验算的凭据；第二关指认片段 B 的凭据，也开启第三幕仪器教学末段。",why:"夹页读数与旧表相合，说明译书页边记的是验算过程。"},
+ c2_scope:{use:"决定素板读影的标尺精度：有此条可读到 0.1 刻；无此条只能用整分或目力。",why:"仪器档说明密室窥筒、尺素承影的操作，是本关尺子的使用说明。"},
+ c2_log:{use:"解释「眩耀不定」为何要用素板承影；不直接解锁目标。",why:"把日像投在素板上，才读得出三限的差异。"},
+ c3_weii:{use:"解锁第三关「日月相冲」，并给出东局对手的立场。",why:"先把自己的数推准，再谈两家谁对。"},
+ c3_catalog:{use:"解锁第三关「月入房宿」，并给出书成未颁的背景。",why:"目录条告诉你：算得准，也未必颁得出去。"}
+};
+const CHAPTER_COMPARE=[
+ [["大统历","沿用《授时历》 · 1629 推食 3 分 24 秒"],["回回历","钦天监参用 · 1629 推食 5 分 52 秒"],["西法（本章采信）","徐光启推顺天府食 2 分有奇，验"]],
+ [["大统历","本章两历分数未见留存；明史只记新法预推 2 分 12 秒"],["回回历","本章未见分数；1631 实测食甚分数未及 2 分"],["西法（本章采信）","密室窥筒、尺素承影，时刻高度悉合"]],
+ [["大统历","1637 年同测：推食 1 分 63 秒"],["回回历","1637 年同测：推食 3 分 70 秒"],["西法（本章采信）","1637 年天经推 1 分 10 秒，惟新法为密"]]
+];
+const GLOSSARY={
+ "推步":{g:"总览",d:"古代推算日月五星位置、交食时刻与食分的工作；本作把它做成可转动的星盘。"},
+ "历法":{g:"总览",d:"安排年月日、节气闰月，并推算日月运行的规则。"},
+ "历书":{g:"总览",d:"按历法编成的年度历本，由官方颁行；颁历在明代是国家典礼。"},
+ "钦天监":{g:"制度与人物",d:"明代掌管天文观测、历法推算与颁历的机构；下分天文、漏刻、大统历、回回历等科。"},
+ "大统历":{g:"制度与人物",d:"明代官方正历，算法基本承袭元代《授时历》，洪武十七年改历元后沿用到明亡。",extra:`<div class="src">本作中的触发与作用：每章推步完成后，章末邸报自动出现「大统历」一行作为旧法对照。它不是玩家可选项，点击行内名词可看本条；它不直接改变压力、信任或评级。</div><ul><li>1629 年五月初一日食：大统推食 3 分 24 秒；徐光启依西法推顺天府 2 分有奇，实见与西法相合。以 2 分为近似基线，大统偏高约 1.4 分。</li><li>1637 年正月初一日食：大统推 1 分 63 秒，新法推 1 分 10 秒；实测惟新法为密。按秒为 1/60 分换算，大统偏高约 0.88 分。</li><li>《明史·历志一》：「惟明之《大统历》，实即元之《授时》，承用二百七十余年，未尝改宪。」「成化以后，交食往往不验。」</li><li>换算口径：3 分 24 秒 = 3 + 24/60 = 3.4 分；1 分 63 秒 = 1 + 63/60 ≈ 2.05 分。「二分有奇」的「有奇」不是精确 2.0，差值只作量级比较。</li></ul>`},
+ "大统":{g:"制度与人物",d:"《大统历》的简称；章末邸报里与《回回历》并列出现，是旧法参照，不是可选立场。"},
+ "授时历":{g:"制度与人物",d:"元代郭守敬等编成的历法，明初改名《大统历》沿用；本作把它的历史地位作为旧法背景。"},
+ "回回历":{g:"制度与人物",d:"源于伊斯兰天文传统的历算体系，元代传入，明代在钦天监设回回科，与大统历长期参用。",extra:`<div class="src">本作中的触发与作用：章末邸报自动出现「回回历」一行，提供另一套旧法读数；不直接改变压力、信任或评级。点行内名词可看本条。</div><ul><li>1629 年五月初一日食：回回推食 5 分 52 秒；西法推顺天府 2 分有奇并验。以 2 分为近似基线，回回偏高约 3.9 分。</li><li>1637 年正月初一日食：回回推食 3 分 70 秒，合 4.17 分；新法推 1 分 10 秒，合 1.17 分，偏高约 3.0 分。</li><li>《明史·历志一》：「《回回历》始终隶于钦天监，与《大统》参用。」李亮（中国科学院自然科学史研究所）指出，与大统历相比，回回历在预报日月食食分大小方面有一定优势。</li><li>换算口径：5 分 52 秒 = 5 + 52/60 ≈ 5.87 分；3 分 70 秒 = 3 + 70/60 ≈ 4.17 分。秒以 1/60 分计。</li></ul>`},
+ "回回":{g:"制度与人物",d:"《回回历》的简称；章末对照行之一，与《大统历》同属旧法参照。"},
+ "余皆疏":{g:"制度与人物",d:"《明史》原句「已而光启法验，余皆疏」。这里的「疏」指推算与实测不合、粗疏，不是缺少内容；本作用具体分数解释它。"},
+ "崇祯历书":{g:"制度与人物",d:"徐光启主持历局修成的历书总汇，一百三十余卷；书成而未及颁行。清初汤若望改订后称《时宪历》。"},
+ "西法":{g:"制度与人物",d:"明末由耶稣会士带入、经历局译算的西洋历算方法；本作中的「新法」即指经徐光启、李天经、汤若望等修订后的推算体系。"},
+ "东局":{g:"制度与人物",d:"崇祯七年为魏文魁另立的历局，与钦天监大统、回回及西洋局并立，史称「言历者四家」。"},
+ "徐光启":{g:"制度与人物",d:"明末礼部侍郎，主持历局修历，主张「欲议修历，必重测验」；本作主角是他的学生（本作设定的人物）。"},
+ "汤若望":{g:"制度与人物",d:"德国耶稣会士，继邓玉函参与历局推算；清初将新历献给清廷，改称《时宪历》。"},
+ "李天经":{g:"制度与人物",d:"徐光启卒后接掌历务，继续与新法推算并进呈历书。"},
+ "魏文魁":{g:"制度与人物",d:"满城布衣，著《历元》《历测》，崇祯七年上言排新法，后另立东局；本作把他作为对手。"},
+ "邓玉函":{g:"制度与人物",d:"耶稣会士，早期参与历局译算，1630 年病逝；游戏对白「我来接邓先生的算」指汤若望接手。"},
+ "交食":{g:"天象与推算",d:"日食与月食的合称。推算交食是明代检验历法疏密最主要的方式。"},
+ "日食":{g:"天象与推算",d:"月球运行到太阳与地球之间，遮住日面；同一时刻各地所见食分不同。"},
+ "月食":{g:"天象与推算",d:"地球影子遮住月面；月食分秒各地大体相同，时刻因经度而异。"},
+ "食分":{g:"天象与推算",d:"被遮住部分占日面或月面的比例，十分制。十分为全食。",extra:`<div class="src">本作中的触发：第一幕「食分标」让你在抄本一分与实见二分之间选一个采信值。它只决定本章评级是否封顶，不是选择大统或回回。</div><ul><li>1629 顺天府：大统 3 分 24 秒 ≈ 3.4 分；回回 5 分 52 秒 ≈ 5.87 分；西法 2 分有奇，实见与之相合。</li><li>1637：大统 1 分 63 秒 ≈ 2.05 分；回回 3 分 70 秒 ≈ 4.17 分；新法 1 分 10 秒 ≈ 1.17 分，实测惟新法为密。</li></ul>`},
+ "初亏":{g:"天象与推算",d:"交食开始，日面或月面刚出现缺口的一刻。"},
+ "食甚":{g:"天象与推算",d:"交食中遮蔽最深的时刻。"},
+ "复圆":{g:"天象与推算",d:"交食结束，日面或月面恢复完整的一刻。"},
+ "食既":{g:"天象与推算",d:"食分达到十分、日面或月面被完全遮住的阶段；1629 年徐光启推琼州食既。"},
+ "岁差":{g:"天象与推算",d:"地球自转轴缓慢进动，使恒星位置与节气逐年偏移；明末历家争论的焦点之一。"},
+ "刻":{g:"天象与推算",d:"古代时间单位，一日十二时、每时八刻；明末西法与回回历另用「刻十五分」的换算。"},
+ "合朔":{g:"天象与推算",d:"日月黄经相同、月面位于日地之间的时刻；日食必发生在朔。"},
+ "望":{g:"天象与推算",d:"日月相冲、地球在日月之间的时刻；月食必发生在望。"},
+ "日躔":{g:"天象与推算",d:"太阳在二十八宿间的运行位置；本作把「日躔井宿」做成日环标记对准井宿。"},
+ "二十八宿":{g:"天象与推算",d:"把黄道附近的星分成二十八组，用作度量日月五星位置的坐标；本作宿环每格一宿。"},
+ "井宿":{g:"天象与推算",d:"二十八宿之一，第一关的目标宿位；「日躔井宿」即太阳运行到井宿。"},
+ "尾宿":{g:"天象与推算",d:"二十八宿之一，第二关日与正交的目标宿位。"},
+ "昴宿":{g:"天象与推算",d:"二十八宿之一，第三关日躔的目标宿位。"},
+ "房宿":{g:"天象与推算",d:"二十八宿之一，第三关月入的目标宿位。"},
+ "觜宿":{g:"天象与推算",d:"二十八宿之一，第二关中交的目标宿位。"},
+ "准针":{g:"星盘操作",d:"盘顶固定指针，代表 0° 子午方向；它的颜色由冷转暖表示整体接近程度。"},
+ "子午":{g:"星盘操作",d:"南北方向线；本作以盘顶为子午，目标标注「某宿当子午」即该宿对准顶部准针。"},
+ "正交":{g:"星盘操作",d:"月球轨道与黄道相交的两点之一；本作交点环上的「正交」标记需对准指定宿位。"},
+ "中交":{g:"星盘操作",d:"与正交相距 180° 的另一交点；本作第二关需让它对准觜宿。"},
+ "食限":{g:"星盘操作",d:"发生交食所需的日月距交范围；本作把「月入食限」化为月环与交点环标记重合。"},
+ "入限":{g:"星盘操作",d:"进入食限的意思；目标达成时环光变亮、读数条显示 ✓。"},
+ "容差":{g:"星盘操作",d:"判定目标达成的角度范围：第一关 7°、第二关 6°、第三关 5°。数字越小越严。"},
+ "候簿":{g:"操作与文本",d:"记录观测与推算的簿册；本作第一幕要填交、地、时三格。"},
+ "候簿三问":{g:"操作与文本",d:"第一幕引言的小游戏：把「交·地·时」三签拖入三格；「时」可两说并存，但要点覆核留痕。"},
+ "覆核":{g:"操作与文本",d:"复核并留下记录；本作中两说并存不判错，未覆核则评级封顶为「疏」。"},
+ "邸报":{g:"操作与文本",d:"明代传抄朝政信息的报纸式文书；本作用它作章末结算卡。"},
+ "奏折":{g:"操作与文本",d:"臣子上呈皇帝的文书；本作抄本作「食一分有奇」，与交食记录并陈。"},
+ "交食记录":{g:"操作与文本",d:"钦天监记录实见交食的档册；本作实见「食二分有奇」，是第一关验天准绳。"},
+ "窥筒":{g:"仪器与操作",d:"明代用以观测日食的筒状器具；徐光启在密室中将日光引入，投影到素板上读分。"},
+ "尺素":{g:"仪器与操作",d:"白色素板或纸幅；承影后在其上读出初亏、食甚、复圆三限。"},
+ "素板读影":{g:"仪器与操作",d:"第二幕的尺子小游戏：拖动或步进三枚游标，记录三限读数；绿带是示意参考区间。"},
+ "圭表":{g:"仪器与操作",d:"立表测日影以定节气与历元的传统仪器；1629 年历局尚无窥筒尺素，先用它和立成表。"},
+ "立成表":{g:"仪器与操作",d:"预先算好的天文数表，查表可得日月运行数据。"},
+ "八线表":{g:"仪器与操作",d:"三角函数的数表，用于把角度换算成线段比例；本作作为 1632–1634 阶段的教学词。"},
+ "比例规":{g:"仪器与操作",d:"按比例进行乘除与开方运算的仪器；本作作为译书阶段的教学词。"},
+ "筹算":{g:"仪器与操作",d:"用算筹摆数进行运算的方法；本作作为译书阶段的教学词。"},
+ "望远镜":{g:"仪器与操作",d:"1631 年历局在密室中使用的「窥筒、远镜」；本作据《明史》记载把它做成尺素承影。"},
+ "验天":{g:"操作与文本",d:"以实测天象检验推算；本作中评级与章末事件都围绕是否验天展开。"},
+ "食分标":{g:"星盘操作",d:"第一幕游玩界面的两枚按钮：一分（奏折抄本）或二分（交食记录）。可反复改，以最后一次为准。"},
+ "直陈":{g:"规则与数值",d:"立场选项之一：把异见直接奏上。压力 +12、信任 +8，记录「直臣」立场。"},
+ "隐忍":{g:"规则与数值",d:"立场选项之一：措辞从缓。压力 −8、信任 +2，并丢失该场景标注的线索。"},
+ "借力":{g:"规则与数值",d:"立场选项之一：请实测或两局同测。压力 +2、信任 +6，记录「借力」立场；当前版本无额外条件。"},
+ "压力":{g:"规则与数值",d:"章末 P 值，初值 25，范围 0–100，跨章继承；既影响事件与音效，也参与结局硬判定。",extra:`<div class="src">具体作用（点击右侧「玩法」页可见完整数值表）：P≥70 且 T&lt;50 触发弹劾事件并额外 T−5；P≥90 触发搁置事件并在终章直接判丙档；第二章 P≥60 触发削经费演出；P 连续决定压迫床音效的音量与滤波。</div>`},
+ "信任":{g:"规则与数值",d:"章末 T 值，初值 20，范围 0–100，跨章继承；影响章末事件与终章结局档。",extra:`<div class="src">具体作用：T≥60 触发「问新法」事件；T≥80 触发「朝议采信」事件；终章甲、乙档要求 T≥80 且 P&lt;90。信任不改变星盘容差，也不解锁额外线索。</div>`},
+ "章末阈值":{g:"规则与数值",d:"章末邸报按 P/T 数值触发的机制事件；它们是本作叙事装置，不指某一封具体历史奏章。"},
+ "指认片段":{g:"规则与数值",d:"终章三枚卡片：A 候簿自洽、B 验天、C 朝堂措辞；来自前三章的评级、线索与立场，可点选或拖入框。"},
+ "结局档":{g:"规则与数值",d:"甲「诏下而时已去」、乙「书成而未画一」、丙「无可徵验」；由指认与 P/T 共同决定，史籍记载的结果不因指认改变。"},
+ "疏":{g:"规则与数值",d:"本作评级四档之一：密合、近、疏、不验。疏会加压力 10、减信任 5；第一幕抄本一分或候簿缺格也会封顶为疏。"}
+};
+/* 规则卡：玩到哪儿亮到哪儿；完整数值表折叠在「玩法」页底部，由玩家自行展开 */
+const RULE_CARDS=[
+ {id:"select",t:"选环",d:"点盘上的环面即可选中；选中的环在下方读数条上有名字。"},
+ {id:"turn",t:"转动",d:"拖动环面，或按 −2° / +2°；滚轮与方向键同样有效，Shift 为 10°。"},
+ {id:"read",t:"看差数",d:"顶部目标后的「差 N°」就是当前偏差；数字越小越接近，金色虚线连着目标。"},
+ {id:"snap",t:"吸附刻度",d:"点「吸附刻度」把选中的环归到最近 2° 格。"},
+ {id:"goal",t:"验天",d:"所有目标同时进容差并停稳 0.45 秒，自动收束，不需要额外按钮。"},
+ {id:"fen",t:"食分标",d:"第一关专属：一分是奏折抄本，二分是实见记录；可反复改，以最后一次为准。"},
+ {id:"stance",t:"抉择",d:"文本卡上的三个选项点击即生效；数值变化随后在顶部浮字显示。"},
+ {id:"clue",t:"本章线索",d:"只列当前幕的线索，写明用途和取法；未取的条目不显示数字。"},
+ {id:"power",t:"压力与信任",d:"P/T 跨章继承，影响章末事件与结局；精确数值表在下方「展开完整表」里。"},
+ {id:"shadow",t:"素板读影",d:"第二幕尺子：三游标按初亏→食甚→复圆登记；绿带只是示意参考区间。"},
+ {id:"compare",t:"两历对照",d:"章末邸报自动列出《大统》《回回》旧法读数，它们不是玩家选项，也不改数值。"}
+];
+const TUTOR_STEPS=[
+ {id:"select",t:"① 选环",d:"读数条显示当前选中的环（现在是日环）。点盘上别的环可以切换，点一下试试。",hi:"#astro-strip .ap-ring",rule:"select",auto:"pick"},
+ {id:"read",t:"② 看差数",d:"顶部每条目标后面的「差 N°」就是当前偏差；数字越小越接近。",hi:"#goal",rule:"read"},
+ {id:"turn",t:"③ 转动",d:"按 −2° / +2°，或拖动星环，盯住差数变小；金色虚线连着目标。",hi:"#astro-strip",rule:"turn",auto:"turn"},
+ {id:"snap",t:"④ 吸附",d:"接近整数格时点「吸附刻度」，环会归到最近的 2° 格。",hi:"#ap-snap",rule:"snap",auto:"snap"},
+ {id:"goal",t:"⑤ 验天",d:"全部目标同时进容差、停稳片刻，就算验天成功。现在开始吧。",hi:"#goal",rule:"goal"}
+];
+const SOURCES=[
+ {t:"《明史》卷31·志第七·历一",meta:"清·张廷玉等撰 · 乾隆四年（1739）成书 · 维基文库转录",
+  d:"崇祯二年五月乙酉朔日食条：「徐光启依西法预推，顺天府见食二分有奇……《大统》《回回》所推，顺天食分时刻，与光启互异。已而光启法验，余皆疏。」又：「惟明之《大统历》，实即元之《授时》……」「《回回历》始终隶于钦天监，与《大统》参用。」崇祯十年条：「《大统》推食一分六十三秒，《回回》推食三分七十秒……而食时推验，惟天经为密。」",
+  use:"第一关食分对读（抄本一分 / 实见二分）、章末《大统》《回回》两历对照行、1629 日食后礼部开局修历。"},
+ {t:"《明史》卷74·职官志三·钦天监",meta:"清·张廷玉等撰 · 1739 · 维基文库转录",
+  d:"「日月交食，先期算其分秒时刻、起复方位以闻，下礼部，移内外诸司救之，仍按占书条奏。若食不及一分，与《回回历》虽食一分以上，则奏而不救。」监官毋得改他官，子孙毋得徙他业。",
+  use:"钦天监的权责链与候簿、具奏的制度背景；解释为何历局须由礼部侍郎督修。"},
+ {t:"《明史》卷251·徐光启传",meta:"清·张廷玉等撰 · 1739",
+  d:"「光启雅负经济才，有志用世。及柄用，年已老，值周延儒、温体仁专政，不能有所建白。」崇祯五年以礼部尚书兼东阁大学士入阁。",
+  use:"业师徐光启的历史处境：本作不替他做超出史料的决策，只让他教主角推算。"},
+ {t:"徐光启《历法修正十事疏》《历书总目序》",meta:"明·徐光启 · 崇祯二年至五年（1629–1632）奏疏与序文 · 故宫博物院院刊转录",
+  d:"「欲求超胜，必须会通；会通之前，先须翻译。」「镕彼方之材质，入大统之型模。」崇祯二年奏疏又言「今二陪臣虽故，尚有同事龙华民、邓玉函」。改历之初请「参西法而用之」。",
+  use:"开局举荐链（李之藻、龙华民、邓玉函 → 汤若望、罗雅谷）与「西法」定位；立场选项「借力」的史料口径。"},
+ {t:"徐光启 1631 年日食观测奏疏总结",meta:"明·徐光启 · 崇祯四年（1631）十月二十五日观测后 · 故宫博物院《日食与望远镜》引",
+  d:"「若不用此法，止凭目力，则眩耀不真。」",
+  use:"第二关「素板读影」尺子与线索「望远镜札记」；说明投影读分为何必要。"},
+ {t:"《熙朝崇正集》（转录本）",meta:"明末辑录 · 转录本",
+  d:"记 1629 年日食：「大统推食三分二十四秒，回回历推食五分五十二秒，徐光启依西法推北京食二分有奇、南京食六分有奇、琼州食既、大宁以北不食。」",
+  use:"章末《大统历》3 分 24 秒、《回回历》5 分 52 秒与西法 2 分有奇三行读数的直接出处。"},
+ {t:"李亮《丝路天文：阿拉伯天文学在中国》",meta:"《光明日报》2019-05-17 第 16 版 · 作者系中国科学院自然科学史研究所副研究员",
+  d:"《回回历法》明初译成，与《大统历》「参用」，常用于日月食预报；在食分大小预报上具有一定优势，两历双轨制影响到明末历法改革。",
+  use:"图鉴「回回历」条与章末两历对照：回回并非陪衬，而是长期参用的另一套体系。"},
+ {t:"李亮、吕凌峰、石云里《被「遗漏」的交食》",meta:"中国科学院自然科学史研究所 · 收入《中国科技史杂志》相关研究",
+  d:"崇祯七年（1634）三月初一日（1634-03-29）有一次大食分日食，是改历关键校验点；通行本《治历缘起》对其记载遭人为删除。四家并测互有胜负。",
+  use:"第三关「两说并存、不写西法全胜」；章末邸报「四家各有短长，未可画一」的学术依据。"},
+ {t:"朱家溍《〈崇祯历书〉与〈新法历书〉》",meta:"故宫博物院院刊 · 故宫博物院 T00039 / T00040",
+  d:"「五月初一日顺天府日食，二分有余，不及五刻。已验果合。」记首善书院开局修历、邓玉函卒后汤若望与罗雅谷接续、1634 年历书成四十六种一百三十七卷、崇祯十一年诏仍行《大统历》、十六年诏改历未及颁行。",
+  use:"三幕共同的时间骨架：开局 → 译进 → 书成未颁；食分「二分有余，不及五刻」与主角候簿文案。"},
+ {t:"故宫博物院《日食与望远镜》",meta:"故宫博物院 T00196 · 院刊专文",
+  d:"1631 年（崇祯四年）10 月 25 日，徐光启与历局官生于密室斜开一隙、置窥筒远镜，取光影映于尺素之上，为中国天文机构首次明确记载的望远镜测日食。",
+  use:"第二关引言、仪器教学三段中的「1631-10-25 · 窥筒 + 尺素」与素板读影操作。"},
+ {t:"《崇祯长编》",meta:"明·汪楫等辑 · 崇祯朝编年 · 转录本",
+  d:"「（崇祯）四年辛未十月辛丑朔，日食。」",
+  use:"校正第二关农历日期为「崇祯四年十月初一日」（西历 1631-10-25），不再写作十月二十五日。"},
+ {t:"马伟华《崇祯指挥改历史实辨析》",meta:"《科学与管理》2017, 37(2):42–48",
+  d:"崇祯改历谕旨：「悉心互参，不可偏执」「不得偏循」「务要画一」；会商不成另立东局；十一年诏仍行《大统历》，十六年诏「西法果密，即改为《大统历法》，通行天下」。",
+  use:"章末阈值事件与三条立场的叙事语气；本作把它们做成机制装置，不指称某一封具体奏章。"},
+ {t:"《钦定续文献通考》",meta:"清·乾隆敕撰 · 崇祯七年交食条",
+  d:"「本年二月月食已经辅臣预期报闻，而三月初一日日食……」",
+  use:"第三关「二月月食与三月日食两说并存」的直接出处；正文不写「东局报不食」。"},
+ {t:"韩琦《耶稣会士与明末历法改革》",meta:"学术论文 · 转述《明史》三年条与徐光启奏疏",
+  d:"崇祯三年邓玉函卒，徐光启荐汤若望、罗雅谷，称「二臣者其术业与玉函相埒，而年力正强，堪以效用」；李之藻 1630 年入局同年秋卒。",
+  use:"对白「我来接邓先生的算」与图鉴「邓玉函」「汤若望」「李天经」条。"},
+ {t:"《光明日报》《1645 年的西洋新法历书》",meta:"《光明日报》2010-09-07 第 4 版 · /articles/1645 年历书考",
+  d:"1644 年汤若望删改进呈，定名《西洋新法历书》；1645 年颁行，称《时宪历》。",
+  use:"终章时间链：书成于 1634，1644 献书，次年颁《时宪历》。"},
+ {t:"《淮南子·天文训》",meta:"西汉·刘安等撰 · 卷三",
+  d:"「斗柄东指，天下皆春；斗柄南指，天下皆夏；斗柄西指，天下皆秋；斗柄北指，天下皆冬。」",
+  use:"星空彩蛋谜底：三幕斗柄方位落在夏、秋、春，独缺「天下皆冬」由玩家自悟。"}
+];
 
 // ---------- 工具 ----------
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -519,6 +945,156 @@ function makeStars(n,seed){let s=seed;const rnd=()=>{s=(s*16807)%2147483647;retu
   const arr=[];for(let i=0;i<n;i++)arr.push({x:rnd(),y:rnd(),r:0.5+rnd()*1.3,ph:rnd()*TAU,sp:0.4+rnd()*1.2,b:0.35+rnd()*0.6});return arr;}
 const STARS_BG=makeStars(170,7), STARS_GAZE=makeStars(260,13);
 const $=id=>document.getElementById(id);
+
+/* ===== 名词点击与「玩法·名词」抽屉 ===== */
+const TERM_KEYS=Object.keys(GLOSSARY).sort((a,b)=>b.length-a.length);
+const TERM_RE=new RegExp("("+TERM_KEYS.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","g");
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function termHTML(s){return esc(s).replace(TERM_RE,(m,k)=>{ const fresh=collectTerm(k);
+  return '<span class="term'+(fresh?" just":"")+'" data-term="'+esc(k)+'">'+esc(k)+'</span>'; });}
+function decorateTerms(root){
+  if(!root||!root.querySelectorAll) return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+    if(!n.nodeValue||!n.nodeValue.trim()||!n.nodeValue.match(TERM_RE)) return NodeFilter.FILTER_REJECT;
+    const p=n.parentElement; if(!p||p.closest("button,.term,.num,script,style")) return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT; }});
+  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n=>{ const frag=document.createDocumentFragment(); let last=0,m;
+    TERM_RE.lastIndex=0;
+    while((m=TERM_RE.exec(n.nodeValue))){ frag.appendChild(document.createTextNode(n.nodeValue.slice(last,m.index)));
+      const sp=document.createElement("span"); sp.className="term"; if(collectTerm(m[1])) sp.classList.add("just");
+      sp.dataset.term=m[1]; sp.textContent=m[1]; frag.appendChild(sp); last=m.index+m[1].length; }
+    frag.appendChild(document.createTextNode(n.nodeValue.slice(last))); n.parentNode.replaceChild(frag,n); });
+}
+
+/* 名词图鉴：只在文中第一次遇到时收录；未收录的不出现在释义页 */
+function collectTerm(k){ if(!GLOSSARY[k]||!V2||V2.seenTerms.indexOf(k)>=0) return false;
+  V2.seenTerms.push(k); saveV2(); updateHelpBadge(); return true; }
+function unlockRule(id){ if(!V2||V2.unlockedRules.indexOf(id)>=0||!RULE_CARDS.some(c=>c.id===id)) return false;
+  V2.unlockedRules.push(id); saveV2(); return true; }
+function updateHelpBadge(){ const b=$("help-badge"); if(!b) return;
+  const n=Math.max(0,(V2?V2.seenTerms.length:0)-(V2?V2.termsReadAt:0));
+  b.textContent=n>99?"99+":String(n); b.classList.toggle("hidden",n<=0); }
+
+/* 悬停气泡：鼠标停在名词上给一句释义；点按仍进完整词条 */
+let tipTimer=0;
+function showTip(el,k){ const tip=$("term-tip"),e=GLOSSARY[k]; if(!tip||!e) return;
+  clearTimeout(tipTimer);
+  const d=e.d.length>96?e.d.slice(0,96)+"…":e.d;
+  tip.innerHTML='<b>'+esc(k)+'</b><span class="tip-g">'+esc(e.g)+'</span><div class="tip-d">'+esc(d)+
+    '</div><button type="button" id="tip-more" data-term="'+esc(k)+'">完整词条 →</button>';
+  tip.classList.remove("hidden");
+  const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  const x=clamp(r.left+r.width/2-w/2,8,Math.max(8,window.innerWidth-w-8));
+  let y=r.top-h-8; if(y<8) y=r.bottom+8;
+  tip.style.left=x+"px"; tip.style.top=clamp(y,8,Math.max(8,window.innerHeight-h-8))+"px"; }
+function hideTip(delay){ clearTimeout(tipTimer); tipTimer=setTimeout(()=>{ const t=$("term-tip"); if(t) t.classList.add("hidden"); },delay||0); }
+let helpTab="sources",helpTerm=null;
+function glossItem(k){ const e=GLOSSARY[k]; if(!e) return "";
+  return '<div class="gl-item"><b>'+esc(k)+'</b> <em>'+esc(e.g)+'</em><div>'+e.d+(e.extra||"")+'</div></div>'; }
+function rulesHTML(){
+  const tol=G.lv?G.lv.tol:7;
+  return `<h4>操作总览</h4><ul>
+  <li>「开始推步」新开档；「继续」读取本机进度。右上角「？考据 · 图鉴」随时可开：史实考据页列出全部引用文献，图鉴总览页收录正文名词。悬停带虚线的名词先看一句释义，点按进完整词条；名词只在文中首次遇到时收入图鉴。Esc 优先收起本册。</li>
+  <li>文本卡：点选项立即生效并进入下一段；无选项段落点「继续」；已读段落可「跳过本段」。所有选项的触发条件与结果可在「本段选项」页查到。</li>
+  <li>「音 / 静」只切换提示音，不改变数值；「标题」回标题但保留存档；「再推一次」清空存档。</li></ul>
+  <h4>星盘：不再靠猜</h4><ul>
+  <li>选环：点环面、拖动环面、或按数字键 1–9；虚线环为从轮，不可直接手转。</li>
+  <li>转动：拖动、滚轮、← →（每次 2°，按住 Shift 为 10°），或用下方读数条的 −10° / −2° / +2° / +10°；「吸附刻度」把选中环归到最近 2° 刻度。</li>
+  <li>读数：盘顶准针为 0°，外圈每 30° 标一度数。金色虚线连接选中环标记与目标，线旁数字为当前角差；进入容差（本章 ${tol}°）变绿并显示 ✓。</li>
+  <li>联动：第三幕宿环由日环带动、月环随日环转动；按钮和键盘同样触发联动。</li>
+  <li>校验：全部目标同时入容差并静止 0.45 秒自动收束，无需额外按钮。「重置星环」只把盘面归位，并使尝试次数 +1。</li></ul>
+  <h4>素板读影（第二幕尺子）</h4><ul>
+  <li>触发：进入第二幕游玩态自动展开。作用：按初亏 → 食甚 → 复圆顺序登记三限读数；绿带是示意参考区间，不扣数值。</li>
+  <li>操作：拖动游标、点游标后按 ← →，或用「− / ＋」按钮；有窥筒尺素时步进 0.1 刻，其他工具为 0.5 刻。</li>
+  <li>反馈：顺序成立显示绿色；颠倒显示红色提示；与参考区间吻合显示「与示意读数相符」。三限数值为练习用示意刻度，不是史料精确值。</li>
+  <li>精度来源：持「窥筒尺素图谱」→ 窥筒 + 尺素（读到 0.1）；仅译书夹页 → 日晷 / 壶漏（整分）；都没有 → 目力 / 水盆（±1 抖动）。</li></ul>
+  <h4>候簿三问与食分标</h4><ul>
+  <li>候簿三问：第一幕引言自动出现。拖签或点签再点格；「时」可放两说，出现红点后点「覆核 · 留痕」。三格齐→密合，两格→近，一格或两说未覆核→疏；只封顶评级，不扣 P/T。</li>
+  <li>食分标：第一幕游玩态出现，第二、三幕隐藏。点「一分 · 奏折」或「二分 · 交食记录」可反复改，以最后一次为准；选抄本一分使本章评级封顶为疏，选实见二分不封顶。</li>
+  <li>食分标选的是你采信哪份读数，与《大统历》《回回历》无关；两历在章末邸报里自动出现作对照。</li></ul>
+  <h4>压力 P 与信任 T：具体机制</h4><ul>
+  <li>初值 P=25、T=20，范围 0–100，跨章继承。立场：直陈 P+12/T+8，隐忍 P−8/T+2 且丢失该场线索，借力 P+2/T+6（当前版本无额外门槛）。</li>
+  <li>推步评级：密合 P−5/T+15，近 P−2/T+8，疏 P+10/T−5，不验 P+15/T−10。章末固定：第一幕 P+10/T+20，第二幕 P+5/T+12，第三幕 P+15/T+0。重置星环使尝试次数 +1，超过 3 次评级封顶为疏。</li>
+  <li>压力作用：P≥70 且 T<50 触发弹劾事件并额外 T−5；P≥90 触发搁置事件，且在终章直接判丙档；第二幕 P≥60 触发削经费演出；P 连续改变压迫床音效的音量与滤波。</li>
+  <li>信任作用：T≥60 触发问新法事件；T≥80 触发朝议采信事件；终章甲、乙档要求 T≥80 且 P<90。信任不改变星盘容差，也不解锁额外线索。</li>
+  <li>章末事件是本作机制装置，不指称某一封具体历史奏章。</li></ul>
+  <h4>章末对照：《大统历》与《回回历》</h4><ul>
+  <li>触发：每章推步完成后进入章末邸报，两历对照行自动出现，不需要选择，也不直接改 P/T/评级。点行内名词可看数据与依据。</li>
+  <li>1629 顺天府日食：大统 3 分 24 秒（≈3.4 分）、回回 5 分 52 秒（≈5.87 分）、西法 2 分有奇而验。以 2 分为近似基线，分别偏高约 1.4 与 3.9 分。</li>
+  <li>1637 同测：大统 1 分 63 秒（≈2.05 分）、回回 3 分 70 秒（≈4.17 分）、新法 1 分 10 秒（≈1.17 分），实测惟新法为密；对新法分别偏高约 0.88 与 3.0 分。</li>
+  <li>秒按 1/60 分换算；「有奇」不是精确 2.0，差值为量级比较。文献出处见「史实考据」页。</li></ul>
+  <h4>指认与结局</h4><ul>
+  <li>三枚片段由前三章评级、线索与立场决定；点选或拖入框后点「确认指认」，再点「看结局」。</li>
+  <li>P≥90 或片段≤1 → 丙；否则指认 C 朝堂措辞 → 甲；指认 A 且 T≥80、P<90 → 乙；指认 B → 丙；片段≥3 且 T≥80、P<90 → 甲；其余乙。</li>
+  <li>指认哪一关都改不动史籍记载的结果，只改变本作的叙事落点。</li></ul>`;
+}
+function sceneHelpHTML(){
+  const sc=scene();
+  if(!sc||!sc.choice) return '<h4>本段没有抉择</h4><p>当前段落只需点「继续」；已读段落可点「跳过本段」。出现抉择时会在这里列出每一项的触发条件、操作方式与结果。</p>';
+  return '<h4>'+esc(sc.sp)+' · 本段抉择</h4>'+
+    '<p>触发条件：读到本段后三个选项同时出现，均无资源门槛；借力当前版本也不要求线索。</p>'+
+    '<p>操作：点击任一选项立即生效并进入下一段，不能回退；不点则停在本段。数值变化随后在顶部浮字显示。</p>'+
+    sc.choice.opts.map(o=>'<div class="gl-item"><b>'+esc(o.k)+'</b><div>'+esc(o.text)+'</div>'+
+      '<div class="clue-use">结果：压力 '+(o.p>=0?"+":"")+o.p+'、信任 '+(o.t>=0?"+":"")+o.t+'；记录立场「'+esc(o.flag)+'」'+
+      (o.lose?"；「"+esc(CLUES[o.lose]?CLUES[o.lose].name:o.lose)+"」不入袋":"")+
+      (o.correct?"；开启「食既坚持」，是终章片段 C 的必要条件":"")+'。</div></div>').join("");
+}
+function renderHelp(){
+  Array.prototype.forEach.call($("hp-tabs").children,b=>b.classList.toggle("on",b.dataset.h===helpTab));
+  let h="";
+  if(helpTab==="sources"){
+    h='<h4>史实考据 · 引用文献一览</h4>'+
+      '<p class="hp-intro">凡涉史事与历算数值，均于游戏内随文注明出处。主角、三条立场抉择、章末阈值与候簿/素板的示意刻度，是本作的叙事设定。以下逐条列明文献、出处与它支撑的史实点，无需另外查资料。</p>'+
+      SOURCES.map((s,i)=>'<div class="src-item"><div class="src-t">'+(i+1)+'. '+esc(s.t)+'</div>'+
+        '<div class="src-meta">'+esc(s.meta)+'</div>'+
+        '<div class="src-quote">'+esc(s.d)+'</div>'+
+        '<div class="src-use">支撑的史实点：'+esc(s.use)+'</div></div>').join("")+
+      '<p class="hp-tip">盘面上的宿度为示意摆位，不是史料精确值；四家交食两说并存，本作不写成一家独胜。</p>';
+  } else if(helpTab==="terms"){
+    const all=Object.keys(GLOSSARY),got=V2.seenTerms.filter(k=>GLOSSARY[k]);
+    if(helpTerm&&GLOSSARY[helpTerm]){ collectTerm(helpTerm); h+='<h4>当前词条</h4>'+glossItem(helpTerm); }
+    h+='<div class="hp-count">名词图鉴 · 已收录 '+got.length+' / '+all.length+'（文中首次遇到即入册）</div>';
+    h+='<div class="gl-progress"><i style="width:'+(all.length?(got.length/all.length*100).toFixed(1):0)+'%"></i></div>';
+    const groups={}; all.forEach(k=>{const g=GLOSSARY[k].g;(groups[g]=groups[g]||[]).push(k);});
+    h+='<h4>分组总览</h4><div class="gl-groups">'+Object.keys(groups).map(g=>{
+      const keys=groups[g], n=keys.filter(k=>V2.seenTerms.indexOf(k)>=0).length;
+      return '<div class="gl-group">'+esc(g)+'<b>'+n+' / '+keys.length+'</b></div>'; }).join("")+'</div>';
+    h+='<p class="hp-tip">正文里带虚线的名词可点开全文；鼠标悬停先看一句释义。已收录的词条按分组列在下方。</p>';
+    if(!got.length) h+='<p>还没有收录。回到游戏读一段，遇到带虚线的名词就会自动收进来。</p>';
+    else { const gotGroups={}; got.forEach(k=>{const g=GLOSSARY[k].g;(gotGroups[g]=gotGroups[g]||[]).push(k);});
+      Object.keys(gotGroups).forEach(g=>{ h+='<h4>'+esc(g)+'</h4>'+gotGroups[g].map(glossItem).join(""); }); }
+    if(got.length<all.length) h+='<div class="hp-count">另有 '+(all.length-got.length)+' 条未收录 · 继续游玩即可逐一收录。</div>';
+  } else if(helpTab==="rules"){
+    const got=RULE_CARDS.filter(c=>V2.unlockedRules.indexOf(c.id)>=0);
+    h+='<div class="hp-count">已解锁 '+got.length+' / '+RULE_CARDS.length+' 条 · 第一关会逐步教你</div>';
+    if(!got.length) h+='<p>规则用到时才出现，不必先读一整页。从第一关开始就好。</p>';
+    else h+=got.map(c=>'<div class="rule-card"><b>'+esc(c.t)+'</b><p>'+esc(c.d)+'</p></div>').join("");
+    h+='<details class="hp-details"><summary>展开完整数值表（可选）</summary>'+rulesHTML()+'</details>';
+  }
+  else if(helpTab==="scene") h=sceneHelpHTML();
+  $("help-body").innerHTML=h; $("help-body").scrollTop=0;
+}
+function openHelp(tab,term){
+  if(tab) helpTab=tab;
+  if(term&&GLOSSARY[term]){ collectTerm(term); helpTerm=term; }
+  if(helpTab==="terms"){ V2.termsReadAt=V2.seenTerms.length; saveV2(); updateHelpBadge(); }
+  renderHelp(); $("help-panel").classList.remove("hidden2");
+}
+function closeHelp(){ $("help-panel").classList.add("hidden2"); helpTerm=null; }
+$("btn-help").onclick=()=>openHelp();
+$("btn-help-close").onclick=closeHelp;
+$("hp-tabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-h]");
+  if(b){ helpTab=b.dataset.h; helpTerm=null; if(helpTab==="terms"){ V2.termsReadAt=V2.seenTerms.length; saveV2(); updateHelpBadge(); } renderHelp(); } });
+document.addEventListener("pointerover",e=>{ const t=e.target&&e.target.closest&&e.target.closest(".term");
+  if(t&&e.pointerType!=="touch") showTip(t,t.dataset.term); });
+document.addEventListener("pointerout",e=>{ const t=e.target&&e.target.closest&&e.target.closest(".term"); if(t) hideTip(160); });
+$("term-tip").addEventListener("pointerenter",()=>clearTimeout(tipTimer));
+$("term-tip").addEventListener("pointerleave",()=>hideTip(80));
+$("term-tip").addEventListener("click",e=>{ const b=e.target.closest("#tip-more");
+  if(b){ hideTip(0); openHelp("terms",b.dataset.term); } });
+document.addEventListener("click",e=>{ const t=e.target&&e.target.closest&&e.target.closest(".term");
+  if(t){ e.preventDefault(); hideTip(0); openHelp("terms",t.dataset.term); } });
 
 // ---------- 音效（Web Audio 运行时合成：原星盘 + 音频 §12 事件 20–27） ----------
 // 总线：master(0.8) → musicGain(环境 drone) / pressureGain(压迫床) / sfxGain(0.6，全部文字事件)
@@ -654,8 +1230,12 @@ try{ G.saved=clamp(parseInt(localStorage.getItem("tuibu_lv")||"0",10)||0,0,LEVEL
 
 /* ===== v2.0 存档与权谋状态 ===== */
 const V2KEY="tuibu_xuan_v2_save";
+const PLAIN=/(\?|&)plain=1(&|$)/.test(location.search); // ?plain=1：测试专用通道，UI 不再暴露开关
+const NARRATIVE_ON=PLAIN?false:!DEBUG;                  // 冷开场与内心戏为正式内容，默认对所有玩家生效
 function freshV2(){return {version:2,chapter:1,sceneId:"",flags:{},stats:{pressure:25,trust:20},clues:[],archive:[],
-  fragments:[false,false,false],puzzle:{},stars:{},settings:{muted:false,reduceMotion:false,skipSeen:true},lost:[],attempts:0};}
+  fragments:[false,false,false],puzzle:{},stars:{},settings:{muted:false,reduceMotion:false,skipSeen:true},lost:[],attempts:0,
+  seenTerms:[],unlockedRules:[],termsReadAt:0,tutorialDone:false,
+  journal:[]};}
 let V2=freshV2();
 function loadV2(){
   try{
@@ -671,7 +1251,12 @@ function loadV2(){
         fragments:o.fragments.map(Boolean),puzzle:o.puzzle&&typeof o.puzzle==="object"?o.puzzle:{},
         stars:o.stars&&typeof o.stars==="object"?o.stars:{},
         settings:Object.assign(f.settings,o.settings&&typeof o.settings==="object"?o.settings:{}),
-        lost:Array.isArray(o.lost)?o.lost.filter(x=>typeof x==="string"):[],attempts:o.attempts|0||0};
+        lost:Array.isArray(o.lost)?o.lost.filter(x=>typeof x==="string"):[],attempts:o.attempts|0||0,
+        seenTerms:Array.isArray(o.seenTerms)?o.seenTerms.filter(x=>typeof x==="string"&&GLOSSARY[x]):[],
+        unlockedRules:Array.isArray(o.unlockedRules)?o.unlockedRules.filter(x=>typeof x==="string"&&RULE_CARDS.some(c=>c.id===x)):[],
+        termsReadAt:o.termsReadAt|0||0,tutorialDone:!!o.tutorialDone,
+        journal:Array.isArray(o.journal)?o.journal.filter(x=>x&&typeof x==="object"&&typeof x.text==="string").map(x=>({ch:clamp(x.ch|0||1,1,3),scene:String(x.scene||""),stance:String(x.stance||""),text:x.text})):[]};
+    if(!V2.unlockedRules.length&&V2.chapter>1) V2.unlockedRules=RULE_CARDS.filter(c=>c.id!=="shadow"&&c.id!=="compare").map(c=>c.id);
   }catch(e){ V2=freshV2(); try{localStorage.removeItem(V2KEY);}catch(_e){} }
 }
 function saveV2(){ try{ localStorage.setItem(V2KEY,JSON.stringify(V2)); }catch(e){} }
@@ -707,6 +1292,142 @@ function updatePolitics(){
 loadV2();
 try{ Sound.muted=!!V2.settings.muted; $("btn-mute").textContent=Sound.muted?"静":"音"; }catch(e){}
 
+/* ===== 机制钩子 M1 候簿三问 / M5 素板读影 / M10 仪器教学 =====
+   零依赖 DOM 覆盖层；debug 模式默认跳过填格与教学，不阻断既有按钮流程。 */
+const HB_RIGHT={jiao:"交·井宿",di:"地·顺天府",shi:"时·实见二分"};
+function houbuState(){
+  if(!V2.puzzle.houbu) V2.puzzle.houbu=DEBUG
+    ? {jiao:HB_RIGHT.jiao,di:HB_RIGHT.di,shi:[HB_RIGHT.shi],reviewed:true,touched:true}
+    : {jiao:"",di:"",shi:[],reviewed:false,touched:false};
+  return V2.puzzle.houbu;
+}
+function houbuCap(){ // 3→密合 / 2→近 / ≤1 或冲突未覆核→疏
+  const st=houbuState(), conflict=(st.shi||[]).length>1&&!st.reviewed;
+  const filled=(st.jiao?1:0)+(st.di?1:0)+((st.shi||[]).length?1:0);
+  return (conflict||filled<=1)?1:(filled===2?2:3);
+}
+function renderHoubu(){
+  const st=houbuState(), p=$("houbu-panel"); if(!p) return;
+  [["jiao",st.jiao],["di",st.di],["shi",(st.shi||[]).join(" / ")]].forEach(([k,v])=>{
+    const el=p.querySelector('.hb-slot[data-slot="'+k+'"] .hb-v'); if(el) el.textContent=v||"—"; });
+  const conflict=(st.shi||[]).length>1&&!st.reviewed;
+  p.querySelector(".hb-dot").classList.toggle("hidden2",!conflict);
+  $("hb-review").classList.toggle("hidden2",!conflict);
+  $("hb-foot").textContent=CLUES.c1_ledger.hint;
+}
+function hbPut(k,v){
+  const st=houbuState(); st.touched=true;
+  if(k==="shi"){ if(!st.shi) st.shi=[]; if(st.shi.indexOf(v)<0) st.shi.push(v); }
+  else st[k]=v;
+  if((st.shi||[]).length>1) st.reviewed=false;
+  renderHoubu(); saveV2();
+}
+let hbSel=null,hbMove=null,hbGhost=null;
+function hbClearGhost(){ if(hbGhost&&hbGhost.parentNode) hbGhost.parentNode.removeChild(hbGhost); hbGhost=null; }
+document.addEventListener("pointerdown",e=>{
+  const t=e.target&&e.target.closest&&e.target.closest(".hb-tag"); if(!t) return;
+  hbSel={k:t.dataset.k,v:t.dataset.v}; hbMove={x:e.clientX,y:e.clientY,k:t.dataset.k,v:t.dataset.v,t};
+  Array.prototype.forEach.call(document.querySelectorAll(".hb-tag"),b=>b.classList.toggle("sel",b===t));
+});
+document.addEventListener("pointermove",e=>{
+  if(!hbMove) return;
+  if(Math.abs(e.clientX-hbMove.x)+Math.abs(e.clientY-hbMove.y)<8) return;
+  if(!hbGhost){ hbGhost=document.createElement("div"); hbGhost.className="hb-ghost";
+    hbGhost.textContent=hbMove.t.dataset.v; document.body.appendChild(hbGhost); }
+  hbGhost.style.left=(e.clientX+10)+"px"; hbGhost.style.top=(e.clientY+10)+"px";
+});
+document.addEventListener("pointerup",e=>{
+  if(!hbMove) return; const moved=!!hbGhost, k=hbMove.k, v=hbMove.v;
+  hbClearGhost(); hbMove=null;
+  const under=document.elementFromPoint(e.clientX,e.clientY);
+  const slot=moved&&under&&under.closest?under.closest(".hb-slot"):null;
+  if(slot){ hbSel=null; hbPut(slot.dataset.slot,v);
+    Array.prototype.forEach.call(document.querySelectorAll(".hb-tag"),b=>b.classList.remove("sel")); }
+});
+document.addEventListener("click",e=>{
+  const s=e.target&&e.target.closest&&e.target.closest(".hb-slot");
+  if(s&&hbSel){ hbPut(s.dataset.slot,hbSel.v); hbSel=null;
+    Array.prototype.forEach.call(document.querySelectorAll(".hb-tag"),b=>b.classList.remove("sel")); }
+});
+$("hb-review").onclick=()=>{ const st=houbuState(); st.reviewed=true; renderHoubu(); saveV2();
+  toast("覆核留痕：抄本一分 / 实见二分，两说并记"); };
+
+const SH_TOOL_NAME={scope:"窥筒 + 尺素",clock:"日晷 / 壶漏",eye:"目力 / 水盆"};
+function shadowTool(){ return hasClue("c2_scope")?"scope":(hasClue("c2_translation")?"clock":"eye"); }
+function shadowState(){
+  if(!V2.puzzle.shadow) V2.puzzle.shadow=DEBUG
+    ? {c:[2.5,6,9.5],tool:"scope",done:true}
+    : {c:[2.5,6,9.5],tool:shadowTool(),done:false};
+  const st=V2.puzzle.shadow; st.tool=shadowTool(); return st;
+}
+function renderShadow(){
+  const p=$("shadow-panel"); if(!p) return; const st=shadowState(), fine=st.tool==="scope";
+  $("sh-tool").textContent=SH_TOOL_NAME[st.tool];
+  $("sh-scale").style.background=fine
+    ? "repeating-linear-gradient(90deg,rgba(200,205,216,.12) 0 1px,transparent 1px 6.67%)"
+    : "repeating-linear-gradient(90deg,rgba(200,205,216,.16) 0 1px,transparent 1px 26.67%)";
+  Array.prototype.forEach.call(p.querySelectorAll(".sh-cursor"),(el,i)=>{
+    const v=st.c[i]; el.style.left=clamp(v/15*100,0,100)+"%"; const b=el.querySelector("b");
+    if(b) b.textContent=st.tool==="eye"?"~"+Math.round(v+(i%2?1:-1)):(fine?v.toFixed(1):v.toFixed(0)); });
+  const order=st.c[0]<st.c[1]&&st.c[1]<st.c[2];
+  const refs=[2.5,6,9.5], near=refs.every((v,i)=>Math.abs(st.c[i]-v)<=(fine?0.35:0.6));
+  const base=fine?"窥筒承影，尺素读分：三游标可精确至 0.1 刻。"
+    :st.tool==="clock"?"日晷壶漏只给时刻，分须自推。":"目力 / 水盆读影 ±1 刻抖动。";
+  const foot=$("sh-foot");
+  foot.textContent=base+(order?(near?" · 与示意读数相符":" · 三限顺序成立"):" · 顺序颠倒：初亏须早于食甚，食甚早于复圆");
+  foot.className="sh-foot"+(order?" ok":" bad");
+}
+function checkShadowDone(){ const st=shadowState();
+  if(st.c[0]>st.c[1]||st.c[1]>st.c[2]) return false;
+  if(st.tool==="scope"&&!st.done){ st.done=true; saveV2(); toast("素板读影已记录：三游标入档"); }
+  return true; }
+let shDrag=null;
+$("sh-scale").addEventListener("pointerdown",e=>{
+  const c=e.target&&e.target.closest&&e.target.closest(".sh-cursor"); if(!c) return;
+  shDrag=c; try{ c.setPointerCapture(e.pointerId); }catch(_e){} e.preventDefault();
+});
+$("sh-scale").addEventListener("pointermove",e=>{
+  if(!shDrag) return; const r=$("sh-scale").getBoundingClientRect();
+  let v=clamp((e.clientX-r.left)/r.width*15,0,15), st=shadowState(), i=+shDrag.dataset.c;
+  v=Math.round(v*10)/10; if(st.tool==="eye") v=clamp(v+(Math.random()<.5?-1:1),0,15);
+  st.c[i]=v; renderShadow(); saveV2();
+});
+const shadowDragEnd=()=>{ if(!shDrag) return; shDrag=null;
+  if(!checkShadowDone()) toast(SH_FAIL); };
+$("sh-scale").addEventListener("pointerup",shadowDragEnd);
+$("sh-scale").addEventListener("pointercancel",shadowDragEnd);
+$("sh-ctrl").addEventListener("click",e=>{ const b=e.target.closest("button[data-c]"); if(!b) return;
+  const st=shadowState(), i=+b.dataset.c, d=+b.dataset.d;
+  let v=clamp(Math.round((st.c[i]+d)*10)/10,0,15);
+  if(st.tool==="eye") v=clamp(v+(Math.random()<.5?-1:1),0,15);
+  st.c[i]=v; renderShadow(); if(!checkShadowDone()) toast(SH_FAIL); saveV2(); });
+Array.prototype.forEach.call($("shadow-panel").querySelectorAll(".sh-cursor"),el=>{
+  el.addEventListener("keydown",e=>{ if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return;
+    e.preventDefault(); e.stopPropagation();
+    const st=shadowState(), i=+el.dataset.c, step=(e.shiftKey?0.1:0.5)*(e.key==="ArrowLeft"?-1:1);
+    let v=clamp(Math.round((st.c[i]+step)*10)/10,0,15);
+    if(st.tool==="eye") v=clamp(v+(Math.random()<.5?-1:1),0,15);
+    st.c[i]=v; renderShadow(); checkShadowDone(); saveV2(); });
+});
+function m10Begin(){ if(DEBUG||G1_TEACH!=="ghost") return;
+  const i=V2.chapter-1; if(i===2&&!hasClue("c2_translation")) return; // 1632–1634 段需译书线索入袋
+  G.m10={t0:G.time,until:G.time+20}; }
+function drawM10(t){
+  if(G1_TEACH!=="ghost"||DEBUG||!G.m10||G.state!=="play"||t>G.m10.until) return;
+  const step=Math.min(3,Math.floor((t-G.m10.t0)/5)), r=G.rings[G.selected]||G.rings[0]; if(!r) return;
+  const rr=(r.r0+r.r1)/2*G.R, ang=r.theta+step*24, p=polar(ang,rr), pulse=1+0.14*Math.sin(t*6);
+  ctx.save(); ctx.strokeStyle="#f6e3a6"; ctx.globalAlpha=.35; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.arc(G.cx,G.cy,rr,(ang-8-90)*D2R,(ang+8-90)*D2R); ctx.stroke();
+  ctx.globalAlpha=.85; ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(p.x,p.y,8*pulse,0,TAU); ctx.fill();
+  ctx.globalAlpha=.22; ctx.beginPath(); ctx.arc(p.x,p.y,17*pulse,0,TAU); ctx.fill(); ctx.restore();
+}
+function freezeFrame(id){
+  if(id==null){ $("freeze").classList.add("hidden"); show("scr-title",true); G.state="title"; return "tb2-clear"; }
+  const i=["F1","F2","F3"].indexOf(id); if(i<0) return "";
+  $("freeze-cap").textContent=FREEZE_CAP[i]; show("scr-title",false); $("freeze").classList.remove("hidden");
+  G.state="freeze"; G.freezeId=id; return "tb2-"+id;
+}
+
 // ---------- 模型：关卡 / 约束 ----------
 function loadLevel(i){
   G.li=i; const lv=LEVELS[i]; G.lv=lv;
@@ -731,7 +1452,7 @@ function evaluate(){ // 计算每条约束误差；环的「接近度」= 以该
 const allOk=()=>G.cons.every(c=>c.err<=G.lv.tol);
 const settled=()=>G.rings.every(r=>r.mode==="idle");
 function tickCross(r,force){ const step=360/r.d.ticks, k=Math.floor(r.theta/step); if(force||k!==r.lastTick){ r.lastTick=k; Sound.tick(r.close||0); } }
-function rotateBy(i,d){ const r=G.rings[i]; r.theta+=d; tickCross(r); for(const dr of r.drive){ G.rings[dr.ring].theta+=d*dr.ratio; } }
+function rotateBy(i,d){ const r=G.rings[i]; r.theta+=d; tickCross(r); for(const dr of r.drive){ G.rings[dr.ring].theta+=d*dr.ratio; } coachAdvanceOn("turn"); }
 function beginSnap(r){ const s=G.lv.snap,to=Math.round(r.theta/s)*s; r.snap={from:r.theta,to,t0:G.time}; r.mode="snap"; r.vel=0; }
 function resetRings(){ for(const r of G.rings){ r.theta=r.start; r.vel=0; r.mode="idle"; r.snap=null; } G.stable=0; evaluate(); }
 
@@ -746,7 +1467,7 @@ function ringAt(x,y){ // 命中：落在环带内（含两侧 8px 容差）；�
 cv.addEventListener("pointerdown",e=>{ if(G.state!=="play"||G.drag) return; const p=evPos(e),i=ringAt(p.x,p.y); if(i<0) return;
   try{ cv.setPointerCapture(e.pointerId); }catch(err){}
   const r=G.rings[i]; r.mode="drag"; r.vel=0; r.snap=null; r.lastMoveT=performance.now();
-  G.drag={id:e.pointerId,ring:i,lastA:Math.atan2(p.y-G.cy,p.x-G.cx)/D2R,moved:0}; G.selected=i; cv.classList.add("dragging"); });
+  G.drag={id:e.pointerId,ring:i,lastA:Math.atan2(p.y-G.cy,p.x-G.cx)/D2R,moved:0}; G.selected=i; cv.classList.add("dragging"); coachAdvanceOn("pick"); });
 cv.addEventListener("pointermove",e=>{ if(!G.drag||e.pointerId!==G.drag.id) return; const p=evPos(e),a=Math.atan2(p.y-G.cy,p.x-G.cx)/D2R;
   const d=wrap180(a-G.drag.lastA); G.drag.lastA=a; rotateBy(G.drag.ring,d); G.drag.moved+=Math.abs(d);
   const r=G.rings[G.drag.ring],now=performance.now(),dt=Math.max(1,now-r.lastMoveT)/1000; r.lastMoveT=now;
@@ -754,7 +1475,19 @@ cv.addEventListener("pointermove",e=>{ if(!G.drag||e.pointerId!==G.drag.id) retu
 function endDrag(e){ if(!G.drag||e.pointerId!==G.drag.id) return; const r=G.rings[G.drag.ring]; G.drag=null; cv.classList.remove("dragging");
   if(Math.abs(r.vel)>INERTIA_MIN*2&&performance.now()-r.lastMoveT<90){ r.mode="inertia"; } else { beginSnap(r); } }
 cv.addEventListener("pointerup",endDrag); cv.addEventListener("pointercancel",endDrag);
+cv.addEventListener("wheel",e=>{ if(G.state!=="play") return; e.preventDefault();
+  const p=evPos(e), i=ringAt(p.x,p.y); if(i>=0) G.selected=i;
+  const r=G.rings[G.selected]; if(!r||r.locked) return;
+  r.mode="idle"; r.snap=null; rotateBy(G.selected,(e.deltaY>0?-1:1)*(e.shiftKey?10:G.lv.snap)); G.stable=0; },{passive:false});
+$("astro-strip").addEventListener("click",e=>{
+  if(G.state!=="play") return;
+  const r=G.rings[G.selected]; if(!r||r.locked) return;
+  const b=e.target.closest("button[data-turn]");
+  if(b){ r.mode="idle"; r.snap=null; rotateBy(G.selected,+b.dataset.turn); G.stable=0; return; }
+  if(e.target.id==="ap-snap"){ beginSnap(r); coachAdvanceOn("snap"); }
+});
 window.addEventListener("keydown",e=>{ const k=e.key;
+  if(k==="Escape"&&!$("help-panel").classList.contains("hidden2")){ e.preventDefault(); closeHelp(); return; }
   if(k==="Escape"){ if(G.state==="story"){ e.preventDefault(); advanceScene(); }
     else if(G.state==="gaze"){ e.preventDefault(); advance(); }
     else if(G.state==="chapter"){ e.preventDefault(); $("btn-chapter-next").click(); }
@@ -763,7 +1496,8 @@ window.addEventListener("keydown",e=>{ const k=e.key;
   if(G.state!=="play") return;
   if(k>="1"&&k<="9"){ const i=+k-1; if(G.rings[i]&&!G.rings[i].locked) G.selected=i; }
   else if(k==="ArrowLeft"||k==="ArrowRight"){ const r=G.rings[G.selected]; if(!r||r.locked) return; e.preventDefault();
-    r.mode="idle"; r.snap=null; rotateBy(G.selected,k==="ArrowLeft"?-G.lv.snap:G.lv.snap); } });
+    const step=(e.shiftKey?10:G.lv.snap)*(k==="ArrowLeft"?-1:1);
+    r.mode="idle"; r.snap=null; rotateBy(G.selected,step); G.stable=0; } });
 
 // ---------- 状态机 ----------
 // title → intro → play → link(星连线) → fade(淡出) → gaze(星空静观) → intro(下一关) | finale
@@ -771,10 +1505,17 @@ window.addEventListener("keydown",e=>{ const k=e.key;
 function setState(s){ G.state=s; const play=s==="play";
   $("hud").classList.toggle("show",play||s==="link"||s==="fade");
   $("politics").classList.toggle("show",play||s==="story"||s==="link"||s==="fade");
+  $("shadow-panel").classList.toggle("show",!!(play&&V2.chapter===2&&!DEBUG));
+  $("shadow-panel").classList.toggle("lift",!!(play&&V2.chapter===2&&!DEBUG));
+  if(play&&V2.chapter===2) renderShadow();
   show("scr-title",s==="title"); show("scr-intro",s==="intro"); show("scr-finale",s==="finale");
   show("scr-story",s==="story"); show("scr-chapter",s==="chapter"); show("scr-accuse",s==="accuse"); show("scr-ending",s==="ending");
+  show("scr-prologue",s==="prologue");
+  if(s!=="prologue"){ const il=$("inner-line"); if(il) il.classList.remove("show"); }
   if(s!=="dossier") show("scr-dossier",false);
-  if(s!=="play") $("note-card").classList.add("hidden2");
+  if(s!=="play"){ $("note-card").classList.add("hidden2");
+    const c=$("coach"); if(c) c.classList.add("hidden"); clearCoachHi(); }
+  if(play&&V2&&V2.chapter===2) unlockRule("shadow");
   const gz=$("scr-gaze"); show("scr-gaze",s==="gaze");
   if(s==="gaze"){ gz.classList.add("gaze"); $("gaze-text").classList.remove("show"); $("btn-next").classList.remove("show");
     $("btn-gaze-skip").classList.toggle("hidden2",!V2.flags.gazeSeen); G.gazeT=0; }
@@ -782,7 +1523,20 @@ function setState(s){ G.state=s; const play=s==="play";
   if(play) resize(); // HUD 显示后按其实际高度重算盘面位置
 }
 function show(id,on){ $(id).classList.toggle("hidden",!on); }
-function openIntro(i){ loadLevel(i); buildHud(); setState("intro"); }
+function openIntro(i){ loadLevel(i); buildHud(); setState("intro");
+  const lv=G.lv;
+  $("in-era").textContent=lv.era||"";
+  $("in-title").textContent=lv.title||"";
+  $("in-goal").textContent=lv.goal||"";
+  $("in-story").innerHTML=termHTML(lv.story||"");
+  $("in-note").innerHTML=termHTML(lv.note||"");
+  $("in-act").textContent="幕"+["一","二","三"][i]+" · "+ACT_LABELS[i];
+  const hp=$("houbu-panel");
+  if(hp){ const on=!!(i===0&&!DEBUG); hp.classList.toggle("hidden2",!on); if(on) renderHoubu(); }
+  const ml=$("m10-line");
+  if(ml){ const on=!!(G1_TEACH==="line"&&!DEBUG); ml.classList.toggle("hidden2",!on);
+    if(on){ const m=M10_STEPS[i]; ml.innerHTML=termHTML(m.tool+"："+m.steps.join("→")+" · 「"+m.say+"」"); } }
+}
 function computeRating(){
   const ch=V2.chapter, key="ch"+ch;
   const need=(G.cons.find(c=>c.req)||{}).req;
@@ -791,6 +1545,8 @@ function computeRating(){
   else if(V2.attempts>0) r="近";
   if(ch===1&&V2.fen===1){ toast("疏：照抄了奏折上的错数"); }
   else if(r==="疏"&&need&&!hasClue(need)) toast("疏：虽合天象，然无据可陈");
+  if(ch===1){ const hc=houbuCap(), cap=hc===3?"密合":hc===2?"近":"疏"; // M1 只封顶，不改 P/T 公式
+    if(RATING_STAR[r]>RATING_STAR[cap]) r=cap; }
   V2.puzzle[key]=r; V2.stars[key]=RATING_STAR[r]; V2.attempts=0;
   const pt=RATING_PT[r]; applyDelta(pt[0],pt[1]);
   floatNum("压力",pt[0],"p"); Sound.statFloat("p");
@@ -807,6 +1563,7 @@ function checkFragments(ch,rating){
   if(got>0) setTimeout(()=>toast("指认片段 "+got+"/3 已入囊"),900);
 }
 function startLink(){ // 成功演出：约束涉及的星点 + 盘面附近的背景星，按角度排序连成「星官」闭环
+  finishCoach();
   computeRating();
   Sound.bell(); const pts=[];
   for(const c of G.cons){ for(const [ri,mi] of [[c.a,c.ma],[c.b,c.mb]]){ if(ri<0) continue; const ang=absAngle(G.rings[ri],mi),r=G.rings[ri],rr=(r.r0+r.r1)/2*G.R;
@@ -825,28 +1582,30 @@ function advance(){ // 星空静观 → 章末邸报
 }
 function showChapterEnd(){
   const ch=V2.chapter, pt=CHAPTER_PT[ch-1];
+  unlockRule("power"); unlockRule("compare");
   applyDelta(pt[0],pt[1]);
   const once=k=>{ if(V2.flags[k]) return false; V2.flags[k]=true; return true; };
   const ev=[],sounds=[]; const P=V2.stats.pressure,T=V2.stats.trust;
-  if(P>=70&&T<50&&once("弹劾")){ applyDelta(0,-5); V2.lost="c2_secret"; sounds.push("a");
-    ev.push("〔弹劾〕保守派交章论劾，下一章少一条可取的密信。信任 −5。"); pulseTick("p",70); }
-  if(P>=90&&once("搁置")){ ev.push("〔搁置〕皇帝留中不报，修历之议暂止。"); if(!sounds.length) sounds.push("a"); pulseTick("p",90); }
+  if(P>=70&&T<50&&once("弹劾")){ applyDelta(0,-5); sounds.push("a");
+    ev.push("〔弹劾〕保守派交章论劾，题奏交议不决。信任 −5。"); pulseTick("p",70); }
+  if(P>=90&&once("搁置")){ ev.push("〔搁置〕朝议久不画一，改历之议暂止。"); if(!sounds.length) sounds.push("a"); pulseTick("p",90); }
   if(ch===2&&P>=60&&once("削经费")){ sounds.push("b");
     ev.push("〔削经费〕望远镜演出的次要项被砍，只余一帧静态。"); pulseTick("p",70); }
-  if(T>=60&&once("问新法")){ addClue("c_extra_secret"); sounds.push("c");
-    ev.push("〔问新法〕上问新法，追加一条密信线索。"); pulseTick("t",60); }
+  if(T>=60&&once("问新法")){ sounds.push("c");
+    ev.push("〔问新法〕上留意历法，命悉心互参、不可偏执。"); pulseTick("t",60); }
   if(T>=80&&once("朝议采信")){ sounds.push("d");
     ev.push("〔朝议采信〕终章最佳结局档已开启。"); pulseTick("t",80); }
   if(!ev.length) ev.push("朝堂无大风浪——见步行步，且把这一步记下。");
   const r=V2.puzzle["ch"+ch]||"密合";
+  const cmp=CHAPTER_COMPARE[ch-1].map(row=>{ const key=row[0].indexOf("西法")===0?"西法":row[0];
+    return '<tr><td><span class="term" data-term="'+esc(key)+'">'+esc(row[0])+'</span></td><td>'+termHTML(row[1])+'</td></tr>'; }).join("");
   $("chapter-card").innerHTML='<div class="sp">邸报</div><div class="body">'+
     '<div style="font-size:18px;color:#f0d890;margin-bottom:8px">崇祯'+(ch===1?"二年":ch===2?"四年":"七年")+' · 章末邸报</div>'+
-    '<table class="cmp"><tr><td>你的推步</td><td>「'+r+'」</td></tr>'+
-    '<tr><td>新法（徐 / 李、汤）</td><td>验 '+TAGCHIP.fact+'</td></tr>'+
-    '<tr><td>大统</td><td>疏（定性） '+TAGCHIP.verify+'</td></tr>'+
-    '<tr><td>回回</td><td>疏（定性） '+TAGCHIP.verify+'</td></tr></table>'+
-    '<p class="smallnote">此判断据历局一方文献；游戏内为简化示意。</p>'+
+    '<div class="freeze-cap">幕'+["一","二","三"][ch-1]+' · '+FREEZE_CAP[ch-1]+'</div>'+
+    '<table class="cmp"><tr><td>你的推步</td><td>「'+esc(r)+'」</td></tr>'+cmp+'</table>'+
+    '<p class="smallnote">两历为章末自动出现的旧法对照，不参与评级；点名称看数值、换算与出处。秒按 1/60 分换算，「有奇」以近似值比较。</p>'+
     '<p class="evt">'+ev.join("<br>")+'</p></div>';
+  decorateTerms($("chapter-card"));
   saveV2(); setState("chapter");
   Sound.gazette(); // 事件 24：与「邸报」竖排标题对齐
   sounds.forEach((k,i)=>setTimeout(()=>Sound.threshold(k),220+i*180)); // 事件 25：邸报后 ≥200ms
@@ -861,7 +1620,7 @@ function update(dt){
     evaluate();
     if(allOk()&&settled()){ G.stable+=dt; if(G.stable>=STABLE_NEED) startLink(); } else G.stable=0;
     if(G.tutActive&&G.drag&&G.drag.moved>10){ G.tutActive=false; G.tutSeen=true; $("toast").classList.remove("show"); }
-    renderHud();
+    renderHud(); renderAstro();
   } else if(G.fx){ updateFx(dt); }
   else if(G.state==="gaze"){ G.gazeT+=dt;
     if(G.gazeT>SHOW.gazeTextDelay) $("gaze-text").classList.add("show");
@@ -875,18 +1634,61 @@ function goalLocked(c){ return !!(c.req&&!hasClue(c.req)); }
 function renderHud(){ // 只在状态变化时改 DOM
   const key=G.li+"|"+G.cons.map(c=>c.st+":"+(goalLocked(c)?0:1)).join(",");
   if(key===hudCache) return; hudCache=key;
-  G.cons.forEach((c,i)=>{ const li=$("goal-list").children[i]; const lock=goalLocked(c);
-    li.className=lock?"":c.st; li.textContent=lock?"？ "+c.text+"（未读线索）":c.text; });
+  G.cons.forEach((c,i)=>{ const li=$("goal-list").children[i], lock=goalLocked(c);
+    li.className=lock?"":c.st;
+    const gl=li&&li.querySelector(".gl");
+    if(gl) gl.innerHTML=(lock?"？ ":"")+termHTML(c.text)+(lock?"（未读线索）":""); });
   $("pills").innerHTML=LEVELS.map((l,i)=>`<div class="pill ${i===G.li?"active":(i<G.li?"done":"")}">${l.numeral}</div>`).join("");
 }
+function renderAstro(){
+  const bar=$("astro-strip"); if(!bar) return;
+  const on=G.state==="play"; bar.classList.toggle("show",on);
+  if(!on) return;
+  const i=G.selected, r=G.rings[i]; if(!r) return;
+  $("ap-ring").textContent="选中 · "+r.d.name+(r.locked?"（从轮）":"");
+  const rel=G.cons.map((c,k)=>({c,k})).filter(o=>o.c.a===i&&!(o.c.req&&!hasClue(o.c.req)));
+  let txt="";
+  if(rel.length){
+    txt=rel.slice(0,2).map(o=>{ const s=wrap180(absAngle(G.rings[o.c.a],o.c.ma)-(o.c.b<0?0:absAngle(G.rings[o.c.b],o.c.mb)));
+      return o.c.text+" "+(s>0?"+":"")+Math.round(s)+"°"; }).join(" / ");
+  } else txt="参照环：转动它会带动目标环";
+  $("ap-goal").textContent=txt;
+  $("ap-status").textContent=rel.length?(rel.every(o=>o.c.st==="ok")?"✓ 已入容差":"容差 ≤"+G.lv.tol+"°"):"容差 ≤"+G.lv.tol+"°";
+  G.cons.forEach((c,k)=>{ const li=$("goal-list").children[k], e=li&&li.querySelector(".gerr"); if(!e) return;
+    if(goalLocked(c)){ e.textContent=""; return; }
+    e.textContent=(c.st==="ok"?"✓ ":"差 ")+Math.round(c.err)+"°"; e.className="gerr "+c.st; });
+}
 function buildHud(){ const lv=G.lv; $("goal-title").textContent="第"+lv.numeral+"推 · "+lv.goal;
-  $("goal-list").innerHTML=lv.constraints.map(c=>`<li>${c.text}</li>`).join("");
+  $("goal-list").innerHTML=lv.constraints.map(c=>`<li><span class="gl">${termHTML(c.text)}</span><em class="gerr"></em></li>`).join("");
   $("fen-box").classList.toggle("hidden2",G.li!==0);
   Array.prototype.forEach.call($("fen-box").querySelectorAll("button"),b=>b.classList.toggle("on",+b.dataset.fen===V2.fen));
   hudCache=""; renderHud(); }
 let toastTimer=0;
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show");
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2400); }
+
+/* ===== 第一关分步教学：一次一句话，不弹长文 ===== */
+let coachStep=-1;
+function coachActive(){ return !DEBUG&&V2&&!V2.tutorialDone&&V2.chapter===1&&G.state==="play"&&coachStep>=0; }
+function clearCoachHi(){ Array.prototype.forEach.call(document.querySelectorAll(".coach-hi"),e=>e.classList.remove("coach-hi")); }
+function renderCoach(){ const box=$("coach"); if(!box) return;
+  if(!coachActive()){ box.classList.add("hidden"); clearCoachHi(); return; }
+  const s=TUTOR_STEPS[coachStep]; if(!s){ box.classList.add("hidden"); clearCoachHi(); return; }
+  $("coach-step").textContent=s.t; $("coach-text").textContent=s.d;
+  $("coach-next").textContent=(coachStep===TUTOR_STEPS.length-1)?"开始推步 →":"知道了 →";
+  box.classList.remove("hidden"); clearCoachHi();
+  if(s.hi){ const el=document.querySelector(s.hi); if(el) el.classList.add("coach-hi"); } }
+function startCoach(){ if(DEBUG||!V2||V2.tutorialDone||V2.chapter!==1){ coachStep=-1; renderCoach(); return; }
+  coachStep=0; unlockRule(TUTOR_STEPS[0].rule); renderCoach(); }
+function nextCoach(){ if(!coachActive()) return;
+  const s=TUTOR_STEPS[coachStep]; if(s&&s.rule) unlockRule(s.rule);
+  if(coachStep<TUTOR_STEPS.length-1){ coachStep++; unlockRule(TUTOR_STEPS[coachStep].rule); renderCoach(); }
+  else finishCoach(); }
+function coachAdvanceOn(action){ if(!coachActive()) return;
+  const s=TUTOR_STEPS[coachStep]; if(s&&s.auto===action) nextCoach(); }
+function finishCoach(){ coachStep=-1; if(V2&&!V2.tutorialDone){ V2.tutorialDone=true; saveV2(); } renderCoach(); }
+$("coach-next").onclick=nextCoach;
+$("coach-skip").onclick=finishCoach;
 
 /* ===== v2.0 文本场景 ===== */
 const CLS={dialog:"tc-dialog",note:"tc-note",gazette:"tc-gazette",memo:"tc-memo",page:"tc-page",record:"tc-record",secret:"tc-secret"};
@@ -918,17 +1720,15 @@ function renderScene(opts){
   const card=$("story-card"); card.className="tcard "+(CLS[sc.type]||"tc-dialog");
   $("scr-story").classList.toggle("dialog-mode",sc.type==="dialog");
   let html='<div class="sp">'+sc.sp+'</div><div class="body">'+sc.body+'</div>';
-  if(sc.src) html+='<div class="src">'+sc.src+'</div>';
-  if(sc.tag) html+='<div>'+TAGCHIP[sc.tag]+'</div>';
+  if(sc.src) html+='<div class="src">'+termHTML(sc.src)+'</div>';
   if(sc.choice){
-    const n=(sc.clues||[]).length+Object.keys(V2.flags).length;
-    html+='<div class="choices">'+sc.choice.opts.map((o,i)=>{
-      const dis=o.need&&n<o.need;
-      return '<button data-opt="'+i+'"'+(dis?' disabled':'')+'><span class="k">'+o.k+'</span>'+o.text+
-        '<small>'+o.sub+(dis?' · 需持有至少一条线索':'')+'</small></button>';
-    }).join("")+'</div>';
+    unlockRule("stance");
+    if(sc.choice.prompt) html+='<div class="choice-prompt">'+termHTML(sc.choice.prompt)+'</div>';
+    html+='<div class="choices">'+sc.choice.opts.map((o,i)=>
+      '<button data-opt="'+i+'"><span class="k">'+esc(o.k)+'</span>'+esc(o.text)+'</button>').join("")+'</div>';
   }
   card.innerHTML=html;
+  decorateTerms(card);
   $("btn-story-next").classList.toggle("hidden2",!!sc.choice);
   $("btn-story-skip").classList.toggle("hidden2",!seen);
 }
@@ -946,37 +1746,71 @@ function applyChoice(i){
   setTimeout(()=>{ floatNum("信任",o.t,"t"); Sound.statFloat("t"); },230);
   setTimeout(()=>{ floatNum("压力",o.p,"p"); Sound.statFloat("p"); },350);
   V2.flags[o.flag]=true;
-  if(o.lose){ const k=V2.clues.indexOf(o.lose); if(k>=0) V2.clues.splice(k,1); markArchive(o.lose); toast("线索未取："+(CLUES[o.lose]?CLUES[o.lose].name:"密信")); }
+  if(o.lose){ const k=V2.clues.indexOf(o.lose); if(k>=0) V2.clues.splice(k,1); markArchive(o.lose); toast("线索未取："+(CLUES[o.lose]?CLUES[o.lose].name:"该线索")); }
   if(o.correct) V2.flags["食既坚持"]=true;
-  saveV2(); advanceScene(true);
+  // 内心戏为正式内容：把「心里没说的」写进私册，停 1.2s 再翻页；测试通道 ?plain=1 / ?debug=1 除外。
+  const inner=NARRATIVE_ON?INNER[sc.id+"|"+i]:null;
+  if(inner){
+    V2.journal.push({ch:V2.chapter,scene:sc.id,stance:o.k,text:inner});
+    saveV2();
+    const el=$("inner-line"); el.textContent=inner; el.classList.add("show");
+    $("story-card").style.pointerEvents="none";
+    setTimeout(()=>{ el.classList.remove("show");
+      setTimeout(()=>{ $("story-card").style.pointerEvents=""; advanceScene(true); },520); },1200);
+  } else { saveV2(); advanceScene(true); }
 }
 $("story-card").addEventListener("click",e=>{ const b=e.target.closest("button[data-opt]"); if(b) applyChoice(+b.dataset.opt); });
 $("btn-story-next").onclick=()=>advanceScene(false);
 $("btn-story-skip").onclick=()=>advanceScene(false);
 
-/* ===== v2.0 线索背包 / 图鉴 ===== */
+/* ===== 本章线索：只列与当前章直接相关的条目，写明用途与获取方式 ===== */
 let dossierTab="all";
-function openDossier(tab){ dossierTab=tab||"all"; show("scr-dossier",true); renderDossier(); }
+function clueChapter(id){ for(let i=0;i<SCENES.length;i++) if(SCENES[i].some(s=>(s.clues||[]).indexOf(id)>=0)) return i+1; return 0; }
+function clueGain(id){
+  const found=[]; SCENES.forEach((grp,ci)=>grp.forEach(s=>{ if((s.clues||[]).indexOf(id)>=0) found.push("第"+["一","二","三"][ci]+"幕「"+s.sp+"」文本卡"); }));
+  const lost=[]; SCENES.forEach(grp=>grp.forEach(s=>(s.choice?[s.choice.opts]:[]).forEach(opts=>opts.forEach(o=>{ if(o.lose===id) lost.push("「"+o.k+"」立场会使其不入袋"); }))));
+  return found.join(" / ")+(lost.length?"；"+lost.join(" / "):"");
+}
+function openDossier(tab){ unlockRule("clue"); dossierTab=tab||"all"; show("scr-dossier",true); renderDossier(); }
 function closeDossier(){ show("scr-dossier",false); }
 function renderDossier(){
-  const types=[["all","全部"],["memo","奏折"],["gazette","邸报"],["record","交食"],["page","译书"],["secret","密信"]];
+  const ch=clamp(V2.chapter,1,3);
+  $("dossier-title").textContent="本章线索 · 第"+LEVELS[ch-1].numeral+"推";
+  const types=[["all","本章全部"],["got","已入袋"],["todo","待取"],["journal","私册"+(V2.journal.length?" "+V2.journal.length:"")]];
   $("dossier-tabs").innerHTML=types.map(t=>'<button data-tab="'+t[0]+'" class="'+(dossierTab===t[0]?"on":"")+'">'+t[1]+'</button>').join("");
-  const ids=Object.keys(CLUES).filter(id=>dossierTab==="all"||CLUES[id].type===dossierTab);
-  $("dossier-body").innerHTML=ids.map(id=>{
-    const c=CLUES[id], got=hasClue(id), seen=V2.archive.indexOf(id)>=0;
-    if(!seen) return '<div class="clue-item locked" data-id="'+id+'"><span class="q">？</span><span>未读 · 待取</span></div>';
-    return '<div class="clue-item'+(got?"":" locked")+'" data-id="'+id+'"><div class="ci-t">'+(got?"":'？ ')+c.name+'</div>'+
-      '<div class="ci-s">'+c.source+' · '+c.type+(got?"":" · 未取")+'</div></div>';
-  }).join("")+'<div class="clue-detail" id="clue-detail">点选条目回看全文。「需核实 / 虚构」按 GDD 标注，未读条目不显示任何数字。</div>';
+  if(dossierTab==="journal"){
+    const js=V2.journal;
+    $("dossier-body").innerHTML='<div class="dossier-hint" style="text-align:left;margin-bottom:12px">私册记的是你每次抉择后「心里没说的」。它不改数值。终章甲档「把私册交给后来人」，交的就是这一册。</div>'+
+      (js.length?js.map(j=>'<div class="journal-item"><div class="ji-h">第'+["一","二","三"][j.ch-1]+'幕 · '+esc(j.stance)+' · '+esc(j.scene)+'</div><div class="ji-t">'+esc(j.text)+'</div></div>').join("")
+       :'<div class="clue-meta">私册还是空的。做出一次抉择，便会留下一句当时没说出口的话。</div>');
+    return;
+  }
+  const ids=Object.keys(CLUES).filter(id=>{
+    if(!DEBUG&&clueChapter(id)!==ch) return false;
+    const got=hasClue(id); return dossierTab==="all"||(dossierTab==="got"&&got)||(dossierTab==="todo"&&!got); });
+  const body=ids.map(id=>{
+    const c=CLUES[id], got=hasClue(id), u=CLUE_USE[id]||{use:"本章推算依据",why:"用于核对本章读数"};
+    return '<div class="clue-item'+(got?"":" locked")+'" data-id="'+id+'">'+
+      '<div class="ci-t">'+(got?"":'？ ')+esc(c.name)+'</div>'+
+      '<div class="ci-s">'+termHTML(c.source||"来源未详")+'</div>'+
+      '<div class="clue-use">用途：'+esc(got?u.use:u.why)+'<br>'+
+      '获取方式：'+esc(clueGain(id))+'<br>'+
+      '对本关帮助：'+(got?esc(u.why):"取得后在此显示具体目标与读数")+'</div></div>';
+  }).join("");
+  $("dossier-body").innerHTML='<div class="dossier-hint">只列本章用到的线索。点条目回看全文；带虚线的名词可点开释义。待取条目不显示数字。</div>'+body+
+    (ids.length?"":'<div class="clue-meta">本章没有可显示的线索。</div>')+
+    '<div class="clue-detail" id="clue-detail">点选条目查看用途与本关帮助。</div>';
 }
 $("dossier-tabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-tab]"); if(b){ dossierTab=b.dataset.tab; renderDossier(); } });
 $("dossier-body").addEventListener("click",e=>{
-  const it=e.target.closest(".clue-item[data-id]"); if(!it) return;
-  const c=CLUES[it.dataset.id], got=hasClue(it.dataset.id);
-  $("clue-detail").innerHTML='<div style="color:#f0d890;font-size:15px">'+c.name+'</div>'+c.src+
+  const it=e.target.closest(".clue-item[data-id]"); if(!it||e.target.closest(".term")) return;
+  const id=it.dataset.id, c=CLUES[id], got=hasClue(id), u=CLUE_USE[id]||{use:"本章推算依据",why:"用于核对本章读数"};
+  const d=$("clue-detail"); if(!d) return;
+  d.innerHTML='<div style="color:#f0d890;font-size:15px">'+esc(c.name)+'</div><div class="clue-meta">'+esc(c.source||"来源未详")+'</div>'+
     '<div style="margin-top:8px">'+(got?c.text:"（未取：此处不显示数字）")+'</div>'+
-    '<div style="margin-top:8px">'+TAGCHIP[c.tag]+'</div>'+
-    '<div style="font-size:13px;color:#c8cdd8;margin-top:8px">推导提示：'+(got?c.hint:"先取得此线索")+'</div>';
+    '<div class="clue-use">用途：'+esc(got?u.use:u.why)+'<br>获取方式：'+esc(clueGain(id))+'<br>对本关帮助：'+esc(got?u.why:"取得后在此显示具体目标与读数")+'</div>'+
+    (got?'<div style="font-size:13px;color:#c8cdd8;margin-top:8px">推导提示：'+esc(c.hint)+'</div>':"");
+  decorateTerms(d);
 });
 $("btn-dossier-close").onclick=closeDossier;
 
@@ -985,6 +1819,9 @@ let placed={};
 function showAccuse(){
   placed={}; revealTimer.length=0;
   const list=$("frag-list"), n=V2.fragments.filter(Boolean).length;
+  const stamps=["A 候簿自洽","B 验天","C 朝堂措辞"], worst=stamps.findIndex((_,i)=>!V2.fragments[i]);
+  $("stamp-row").innerHTML=stamps.map((s,i)=>'<span class="stamp '+(V2.fragments[i]?"ok":"no")+'">'+s+' · '+(V2.fragments[i]?"足":"未足")+'</span>').join("")+
+    '<span class="stamp weak">最短板：'+(worst<0?"三关俱足":stamps[worst])+'</span>';
   list.innerHTML=FRAG_INFO.map((f,i)=>V2.fragments[i]
     ? '<div class="frag" draggable="true" data-i="'+i+'"><span class="no">'+f.no+'</span><h4>'+f.name+'</h4><p>'+f.desc+'</p><button class="pick-btn" data-pick="'+i+'">点选置入</button></div>'
     : '<div class="frag missing"><span class="q">？</span></div>').join("");
@@ -1015,19 +1852,25 @@ dz.addEventListener("drop",e=>{ e.preventDefault(); dz.classList.remove("over");
   let i=parseInt(e.dataTransfer?e.dataTransfer.getData("text/plain"):"-1",10);
   if(!isNaN(i)&&V2.fragments[i]) place(i); else { dz.classList.add("bad"); setTimeout(()=>dz.classList.remove("bad"),200); } });
 $("btn-accuse").onclick=confirmAccuse;
+const HIST="崇祯十一年（1638）诏仍行《大统历》。崇祯十六年（1643）诏改历，未及颁行。";
+const ENDINGS={
+ a:{title:"甲 · 诏下而时已去",text:"「诏下矣，历未及颁。」主角把私册交给后来人。"+HIST,fiction:true},
+ b:{title:"乙 · 书成而未画一",text:"「两说并存，且记之。」主角留候簿副本。"+HIST,fiction:true},
+ c:{title:"丙 · 无可徵验",text:"「影子落在脚下，历书留在架上。」"+HIST,fiction:false}
+};
 function confirmAccuse(){
   const n=V2.fragments.filter(Boolean).length, rv=$("reveal");
-  $("toast").classList.remove("show"); dz.textContent="泄露者 · 指认已定";
+  $("toast").classList.remove("show"); dz.textContent="三道关 · 指认已定";
   rv.className="reveal"; rv.innerHTML=""; $("btn-accuse").classList.add("hidden2");
   if(n>=3){
     const j=document.createElement("div"); j.className="jade-line"; rv.appendChild(j);
-    ["监中一书吏","两头下注","书成而未颁"].forEach((s,k)=>{
+    ["A 候簿自洽：两说并存，且记之。","B 验天：影子落在脚下。","C 朝堂措辞：诏下矣，历未及颁。",HIST].forEach((s,k)=>{
       const d=document.createElement("div"); d.className="line"+(k?" delay"+k:""); d.textContent=s; rv.appendChild(d);
       revealTimer.push(setTimeout(()=>{},300+k*240));
     });
     revealTimer.push(setTimeout(()=>$("btn-reveal-next").classList.remove("hidden2"),2200));
   } else if(n===2){
-    const d=document.createElement("div"); d.className="line partial"; d.textContent="有内鬼"; rv.appendChild(d);
+    const d=document.createElement("div"); d.className="line partial"; d.textContent="两关足，一关未足。"+HIST; rv.appendChild(d);
     revealTimer.push(setTimeout(()=>$("btn-reveal-next").classList.remove("hidden2"),1100));
   } else {
     $("frag-list").classList.add("dim"); dz.className="dropzone";
@@ -1037,39 +1880,53 @@ function confirmAccuse(){
 $("btn-reveal-next").onclick=showEnding;
 function showEnding(){
   const n=V2.fragments.filter(Boolean).length, P=V2.stats.pressure, T=V2.stats.trust;
-  let title,text,tier;
-  if(P>=90||n<=1){
-    tier="c";
-    title="丙 · 见步行步（下）";
-    text="皇帝搁置修历。你把推算抄成私册，只待后人——影子落在你脚下。次年，北京城破；1644 年，汤若望把这部历书献给清廷，改名《西洋新法历书》。";
-  } else if(n>=3&&T>=80&&P<90){
-    tier="a";
-    title="甲 · 采信（上）";
-    text="指认监中一书吏，两头下注之事败露。李天经与汤若望以实测立朝，新法渐得采信。历书成，四十六种一百三十七卷——书成，而未颁。";
-  } else {
-    tier="b";
-    title="乙 · 存疑（中）";
-    text="只揭出「有内鬼」，未得其人。书吏调离，历局整肃。你留下一册手记，把每一步推写清楚。";
-  }
-  $("ending-title").textContent=title; $("ending-text").textContent=text;
+  let tier;
+  // 兜底优先，指认只在非极端条件下定档（方案 289 行：T≥80 且 P<90→甲；P≥90 或验天未足→丙）
+  if(P>=90||n<=1) tier="c";                       // 制度悲剧硬兜底，不以指认转移
+  else if(placed[2]) tier="a";                    // C 朝堂措辞
+  else if(placed[0]&&T>=80&&P<90) tier="b";       // A 候簿自洽
+  else if(placed[1]) tier="c";                    // B 验天
+  else if(n>=3&&T>=80&&P<90) tier="a";            // 无指认时沿用原数值兜底
+  else tier="b";
+  const e=ENDINGS[tier];
+  $("ending-title").textContent=e.title;
+  $("ending-text").innerHTML=termHTML(e.text);
   $("ending-boundary").textContent="";
   setState("ending");
   Sound.ending(tier); // 事件 27：边界小字出现前 0.2 s
-  setTimeout(()=>{ $("ending-boundary").innerHTML='本作人物徐光启、邓玉函、汤若望、李天经、魏文魁及交食/历书事件为史实；'+
-    '主角、监中书吏、弹劾与结局分支为虚构叙事装置。'+TAGCHIP.fact+TAGCHIP.verify+TAGCHIP.fiction; },200);
+  setTimeout(()=>{ $("ending-boundary").innerHTML=termHTML('本作人物与交食、历书事件取自史籍；主角、三立场抉择与章末阈值为本作设定。'); },200);
   if(tier!=="c") Sound.fadePressure(2); // 甲/乙 2s 内淡出；丙保留到片尾（本原型在 resetGame 时归零）
 }
 function resetGame(){ V2=freshV2(); saveV2(); G.tutSeen=false; loadLevel(0); updatePolitics(); setState("title"); refreshContinue(); }
 
+/* ===== 冷开场（正式内容：新开档先播三镜头，再进主剧情；测试通道除外） ===== */
+const PRO_SHOTS=[12000,16000,17000]; // 三镜头时长 ms；点画面/空格/回车可提前跳过
+let proTimers=[],proActive=false;
+function stopPrologue(){ proTimers.forEach(clearTimeout); proTimers=[]; proActive=false; }
+function endPrologue(){ if(!proActive||G.state!=="prologue") return; stopPrologue(); startStory(1,true); }
+function startPrologue(){
+  stopPrologue(); proActive=true; setState("prologue");
+  const shots=$("scr-prologue").querySelectorAll(".pro-shot");
+  shots.forEach(s=>s.classList.remove("on"));
+  let acc=0;
+  shots.forEach((s,i)=>{ proTimers.push(setTimeout(()=>{
+    shots.forEach(x=>x.classList.remove("on")); s.classList.add("on"); },acc)); acc+=PRO_SHOTS[i]; });
+  proTimers.push(setTimeout(endPrologue,acc)); // 45s 后自动进主剧情
+}
+
 /* ===== 按钮接线 ===== */
-$("btn-start").onclick=()=>{ Sound.unlock(); V2=freshV2(); saveV2(); startStory(1,true); };
+$("btn-start").onclick=()=>{ Sound.unlock(); V2=freshV2(); saveV2(); if(NARRATIVE_ON) startPrologue(); else startStory(1,true); };
+$("btn-pro-skip").onclick=endPrologue;
+$("scr-prologue").addEventListener("click",e=>{ if(e.target.id!=="btn-pro-skip") endPrologue(); });
+addEventListener("keydown",e=>{ if(proActive&&(e.code==="Space"||e.code==="Enter")){ e.preventDefault(); endPrologue(); } });
 $("btn-continue").onclick=()=>{ Sound.unlock(); startStory(V2.chapter,false); };
 $("btn-go").onclick=()=>{ Sound.unlock(); buildHud(); setState("play");
   $("note-body").textContent=V2.chapter===1?"见步行步。先拨准这一分，旁的且慢说。":V2.chapter===2?"旧表有差，夹页却与东局同数——记下。":"书成而未颁。天给了数，人未必肯认。";
   const fold=true; // 默认折叠为竖排「手记」条，不遮星盘右下象限与宿名刻度
   $("note-card").classList.remove("hidden2"); $("note-card").classList.toggle("fold",fold);
   $("btn-note-fold").textContent=fold?"展":"收起";
-  if(G.tutActive) toast("按住星环，拖动旋转"); };
+  if(G.tutActive) toast("按住星环拖动，或用下方 ±2° 按钮");
+  m10Begin(); startCoach(); };
 $("btn-note-fold").onclick=()=>{ const n=$("note-card"); n.classList.toggle("fold"); $("btn-note-fold").textContent=n.classList.contains("fold")?"展":"收起"; };
 $("btn-next").onclick=()=>advance();
 $("btn-gaze-skip").onclick=()=>advance();
@@ -1082,7 +1939,7 @@ $("btn-mute").onclick=()=>{ Sound.unlock(); Sound.setMuted(!Sound.muted); V2.set
 $("btn-dossier").onclick=()=>openDossier("all");
 $("fen-box").addEventListener("click",e=>{ const b=e.target.closest("button[data-fen]"); if(!b||G.li!==0) return;
   V2.fen=+b.dataset.fen; Array.prototype.forEach.call($("fen-box").querySelectorAll("button"),x=>x.classList.toggle("on",x===b));
-  saveV2(); toast("食分标已登记："+(V2.fen===1?"一分（奏折）":"二分（交食记录）")); });
+  unlockRule("fen"); saveV2(); toast("食分标已登记："+(V2.fen===1?"一分（奏折）":"二分（交食记录）")); });
 function refreshContinue(){ const c=$("btn-continue"); let has=false; try{ has=!!localStorage.getItem(V2KEY); }catch(e){}
   c.classList.toggle("hidden2",!has); c.textContent="继续 · 第"+LEVELS[clamp(V2.chapter,1,3)-1].numeral+"推"; }
 
@@ -1090,7 +1947,9 @@ function refreshContinue(){ const c=$("btn-continue"); let has=false; try{ has=!
 function resize(){ const dpr=Math.min(2,window.devicePixelRatio||1); W=window.innerWidth; H=window.innerHeight;
   cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
   const goalBottom=$("hud").classList.contains("show")?$("goal").getBoundingClientRect().bottom:0;   // 顶部 HUD 实际高度
-  const topPad=Math.max(clamp(H*0.16,70,112),goalBottom+10), botPad=clamp(H*0.1,40,70);
+  const topPad=Math.max(clamp(H*0.16,70,112),goalBottom+10);
+  // 第二幕同时显示星盘读数条与素板尺子：给底部留出空间，避免盘面被面板压住
+  const botPad=(G.state==="play"&&V2.chapter===2&&!DEBUG)?clamp(H*0.24,140,190):clamp(H*0.1,40,70);
   G.R=Math.max(70,Math.min(W/2,(H-topPad-botPad)/2)*0.95); G.cx=W/2; G.cy=topPad+(H-topPad-botPad)/2;
   if(goalBottom) G.cy-=clamp((G.cy-G.R-goalBottom-30)*0.5,0,60);   // 竖屏时盘面上移，减少与目标面板之间的空白
   G.fs=clamp(G.R*0.05,9,14);
@@ -1141,18 +2000,38 @@ function drawRing(r,t){ const R=G.R,ro=r.r1*R,ri=r.r0*R,rm=(ro+ri)/2,pal=PALETTE
     else { ctx.fillText(m.label,x,y+fs*1.35); } }
   ctx.restore(); }
 function drawGhosts(){ // 目标方位微光：在 a 环半径上、以 b 标记当前角度画幽灵点；外圈同步一点微光
-  for(const c of G.cons){ if(c.req&&!hasClue(c.req)) continue;   // v2.0：未读线索不画目标幽灵点
+  for(const c of G.cons){
+    const locked=!!(c.req&&!hasClue(c.req));   // 缺线索：只画暗纹轮廓，位置可见；判定仍要求摆准，评级语义不变
     const ra=G.rings[c.a],rb=c.b<0?null:G.rings[c.b],pal=PALETTE[ra.d.color];
-    const angB=c.b<0?0:absAngle(rb,c.mb), g=(ra.close||0)**2, a=0.07+0.6*g;
+    const angB=c.b<0?0:absAngle(rb,c.mb), g=(ra.close||0)**2, a=locked?0.18:(0.07+0.6*g);
     ctx.save(); ctx.translate(G.cx,G.cy); const rr=(ra.r0+ra.r1)/2*G.R; ctx.strokeStyle=pal.glow; ctx.lineWidth=1.5; ctx.globalAlpha=a;
+    if(locked) ctx.setLineDash([2,4]);        // 暗纹用虚线，与已解锁目标的实线微光区分
     ctx.beginPath(); ctx.arc(0,-rr,G.fs*0.5,0,TAU); ctx.stroke();
     ctx.rotate(angB*D2R); ctx.beginPath(); ctx.arc(0,-rr,G.fs*0.5,0,TAU); ctx.stroke();
     ctx.globalAlpha=a*0.9; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,-G.R*0.955); ctx.lineTo(0,-G.R*0.90); ctx.stroke(); ctx.restore(); } }
+function drawGuidance(){ // 选中环的角差指引：虚线连当前标记与目标，旁边标出度数
+  if(G.state!=="play"||!G.lv) return;
+  const r=G.rings[G.selected]; if(!r||r.locked) return;
+  const list=G.cons.filter(c=>c.a===G.selected&&!(c.req&&!hasClue(c.req))).slice(0,2);
+  list.forEach(c=>{ const ra=G.rings[c.a], rb=c.b<0?null:G.rings[c.b];
+    const target=rb?absAngle(rb,c.mb):0, present=absAngle(ra,c.ma), rr=(ra.r0+ra.r1)/2*G.R;
+    const p1=polar(present,rr), p2=polar(target,rr), mid=polar((present+target)/2,rr+22);
+    const col=c.st==="ok"?"#7fd1b9":"#f6e3a6";
+    ctx.save(); ctx.translate(G.cx,G.cy); ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=1.5;
+    ctx.globalAlpha=.55; ctx.setLineDash([3,4]); ctx.beginPath();
+    ctx.moveTo(p1.x-G.cx,p1.y-G.cy); ctx.lineTo(p2.x-G.cx,p2.y-G.cy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha=.9; ctx.font=`${Math.max(10,G.fs)}px ${FONT}`; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText((c.st==="ok"?"✓ ":"")+Math.round(c.err)+"°",mid.x-G.cx,mid.y-G.cy); ctx.restore(); });
+}
 function drawFixed(t){ // 固定外圈刻度 + 顶部准针 + 中心浑象
   const R=G.R; ctx.save(); ctx.translate(G.cx,G.cy);
   ctx.strokeStyle="#c3c7d2"; ctx.lineWidth=1;
   for(let k=0;k<96;k++){ const ang=k*3.75,major=k%8===0; ctx.globalAlpha=major?0.45:0.2; const p1=polar(ang,R*1.0),p2=polar(ang,R*(major?0.945:0.972));
     ctx.beginPath(); ctx.moveTo(p1.x-G.cx,p1.y-G.cy); ctx.lineTo(p2.x-G.cx,p2.y-G.cy); ctx.stroke(); }
+  // 度数读数：外圈每 30° 一个数字，顶部标出子午 0°
+  ctx.font=`${Math.max(9,G.fs*0.74)}px ${FONT}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillStyle="#c3c7d2";
+  for(let k=0;k<12;k++){ const ang=k*30,p=polar(ang,R*1.035); ctx.globalAlpha=ang===0?0.85:0.5;
+    ctx.fillText(ang===0?"0°·子午":ang+"°",p.x-G.cx,p.y-G.cy); }
   // 准针：颜色随整体接近度由冷转暖
   let avg=0,n=0; for(const r of G.rings) if(r.close!=null){ avg+=r.close; n++; } avg=n?avg/n:0;
   const col=mixHex(PTR_COLD,PTR_WARM,easeOut(avg)), pulse=allOk()?0.75+0.25*Math.sin(t*6):1;
@@ -1189,19 +2068,22 @@ function render(){ const t=G.time, fade=G.fx&&G.fx.phase==="fade"?clamp01(G.fx.t
   if(gz>0){ const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,"rgba(120,110,160,0)"); g.addColorStop(0.5,`rgba(150,140,190,${0.09*gz})`); g.addColorStop(1,"rgba(120,110,160,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
     drawStars(STARS_GAZE,t,gz*1.5,t*6,1.6); }
   if(gz<1){ ctx.save(); ctx.globalAlpha=1-gz; const s=1-0.08*gz; ctx.translate(G.cx,G.cy); ctx.scale(s,s); ctx.translate(-G.cx,-G.cy);
-    drawFixed(t); for(let i=G.rings.length-1;i>=0;i--) drawRing(G.rings[i],t); drawGhosts(); drawTutorial(t); ctx.restore();
+    drawFixed(t); for(let i=G.rings.length-1;i>=0;i--) drawRing(G.rings[i],t); drawGhosts(); drawGuidance(); drawTutorial(t); drawM10(t); ctx.restore();
     if(G.fx&&G.fx.phase==="link") drawLink(G.fx.t); }
   if(G.state==="play"&&G.stable>0){ ctx.fillStyle=`rgba(255,230,160,${0.25*clamp01(G.stable/STABLE_NEED)})`; ctx.fillRect(0,0,W,H); } }
 
 // ---------- 主循环 ----------
 let last=performance.now();
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; G.time+=dt; update(dt); render(); requestAnimationFrame(loop); }
-loadLevel(0); resize(); updatePolitics(); refreshContinue(); setState("title"); requestAnimationFrame(loop);
-if(new URLSearchParams(location.search).get('debug')==='1'){ // 调试钩子：仅 ?debug=1 暴露
+loadLevel(0); resize(); updatePolitics(); refreshContinue(); updateHelpBadge(); setState("title"); requestAnimationFrame(loop);
+if(DEBUG){ // 调试钩子：仅 ?debug=1 暴露
   window.__tb=G;
   window.__tbDebug={openIntro,evaluate,
     v2:()=>V2, audio:()=>Sound, startStory, advanceScene, applyChoice, showChapterEnd, showAccuse, showEnding,
-    addClue, hasClue, computeRating, saveV2, resetGame};
+    addClue, hasClue, computeRating, saveV2, resetGame,
+    freezeFrame, houbuCap, houbuState, shadowState, drawM10,
+    openHelp, closeHelp, renderAstro, decorateTerms,
+    collectTerm, unlockRule, startCoach, nextCoach, finishCoach, renderCoach};
 }
 })();
 </script>
